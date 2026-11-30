@@ -202,7 +202,7 @@ begin
   System.arraycopy(fData.toByteArray, Range.Location, result, 0, Range.Length);
   {$ELSEIF TOFFEE}
   mapped.getBytes(result) range(Range);
-  {$ELSEIF ECHOES}
+  {$ELSEIF ECHOES OR ISLAND}
   mapped.Position := Range.Location;
   mapped.Read(result, 0, Range.Length);
   {$ENDIF}
