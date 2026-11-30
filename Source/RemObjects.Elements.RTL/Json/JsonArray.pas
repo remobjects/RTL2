@@ -89,7 +89,8 @@ type
 
     //
 
-    method &Add(aValue: not nullable JsonNode);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method &Add([Ownership(OwnershipKind.Retained)] aValue: not nullable JsonNode);
     begin
       fItems.Add(aValue);
     end;
@@ -129,11 +130,13 @@ type
       //fItems.Add(aValues.Select(s -> new JsonStringValue(s) as JsonNode));
     //end;
 
-    method Insert(aIndex: Integer; aValue: not nullable JsonNode);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method Insert(aIndex: Integer; [Ownership(OwnershipKind.Retained)] aValue: not nullable JsonNode);
     begin
       fItems.Insert(aIndex, aValue);
     end;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method Clear;
     begin
       fItems.RemoveAll;
@@ -144,6 +147,7 @@ type
       fItems.Remove(aNode);
     end;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method RemoveAt(aIndex: Integer);
     begin
       fItems.RemoveAt(aIndex);
@@ -318,12 +322,14 @@ type
   private
 
     fItems: not nullable List<JsonNode>;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method GetItem(aIndex: Integer): not nullable JsonNode;
     begin
       exit fItems[aIndex] as not nullable;
     end;
 
-    method SetItem(aIndex: Integer; aValue: not nullable JsonNode);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method SetItem(aIndex: Integer; [Ownership(OwnershipKind.Retained)] aValue: not nullable JsonNode);
     begin
       fItems[aIndex] := aValue;
     end;

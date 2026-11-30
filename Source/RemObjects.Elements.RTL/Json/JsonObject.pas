@@ -11,7 +11,7 @@ type
       fItems := new Dictionary<String, JsonNode>;
     end;
 
-    constructor(aItems: Dictionary<String, JsonNode>);
+    constructor([Ownership(OwnershipKind.Retained)] aItems: Dictionary<String, JsonNode>);
     begin
       fItems := coalesce(aItems, new Dictionary<String, JsonNode>);
     end;
@@ -61,7 +61,8 @@ type
 
     //
 
-    method &Add(aKey: not nullable String; aValue: not nullable JsonNode);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method &Add([Ownership(OwnershipKind.Retained)] aKey: not nullable String; [Ownership(OwnershipKind.Retained)] aValue: not nullable JsonNode);
     begin
       fItems[aKey] := aValue;
     end;
@@ -71,20 +72,23 @@ type
       exit fItems.Remove(aKey);
     end;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method Clear;
     begin
       fItems.RemoveAll;
     end;
 
     // will return false for non-existent keys and for JsonNullValue!
-    method ContainsKey(aKey: not nullable String): Boolean;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
+    method ContainsKey([Ownership(OwnershipKind.Borrowed)] aKey: not nullable String): Boolean;
     begin
       var lValue := fItems[aKey];
       exit assigned(lValue) and (lValue is not JsonNullValue);
     end;
 
     // will return false for non-existent keys and values other than JsonNullValue!
-    method ContainsExplicitJsonNullValueForKey(aKey: not nullable String): Boolean;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
+    method ContainsExplicitJsonNullValueForKey([Ownership(OwnershipKind.Borrowed)] aKey: not nullable String): Boolean;
     begin
       exit fItems[aKey] is JsonNullValue;
     end;
@@ -166,7 +170,8 @@ type
 
     fItems: Dictionary<String, JsonNode>;
 
-    method GetItem(aKey: not nullable String): nullable JsonNode;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
+    method GetItem([Ownership(OwnershipKind.Borrowed)] aKey: not nullable String): nullable JsonNode;
     begin
       if fItems.ContainsKey(aKey) then begin
         result := fItems[aKey];
@@ -175,32 +180,38 @@ type
       end;
     end;
 
-    method SetItem(aKey: not nullable String; aValue: nullable JsonNode);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method SetItem([Ownership(OwnershipKind.Retained)] aKey: not nullable String; [Ownership(OwnershipKind.Retained)] aValue: nullable JsonNode);
     begin
       fItems[aKey] := aValue;
     end;
 
-    method SetItem(aKey: not nullable String; aValue: nullable String);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method SetItem([Ownership(OwnershipKind.Retained)] aKey: not nullable String; [Ownership(OwnershipKind.Retained)] aValue: nullable String);
     begin
       fItems[aKey] := JsonStringValue.Create(aValue);
     end;
 
-    method SetItem(aKey: not nullable String; aValue: nullable array of String);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method SetItem([Ownership(OwnershipKind.Retained)] aKey: not nullable String; [Ownership(OwnershipKind.Borrowed)] aValue: nullable array of String);
     begin
       fItems[aKey] := new JsonArray(aValue);
     end;
 
-    method SetItem(aKey: not nullable String; aValue: Boolean);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method SetItem([Ownership(OwnershipKind.Retained)] aKey: not nullable String; aValue: Boolean);
     begin
       fItems[aKey] := new JsonBooleanValue(aValue);
     end;
 
-    method SetItem(aKey: not nullable String; aValue: Int32);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method SetItem([Ownership(OwnershipKind.Retained)] aKey: not nullable String; aValue: Int32);
     begin
       fItems[aKey] := new JsonIntegerValue(aValue);
     end;
 
-    method SetItem(aKey: not nullable String; aValue: Double);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method SetItem([Ownership(OwnershipKind.Retained)] aKey: not nullable String; aValue: Double);
     begin
       fItems[aKey] := new JsonFloatValue(aValue);
     end;

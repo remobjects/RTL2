@@ -8,7 +8,9 @@ type
 
   IImmutableQueue<T> = public interface
     method Contains(Item: T): Boolean;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method Peek: nullable T;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method ToArray: array of T;
     property Count: Integer read;
   end;
@@ -22,19 +24,27 @@ type
 
     method Contains(Item: T): Boolean;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method Peek: nullable T;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method ToArray: array of T;
 
     property Count: Integer read {$IF COOPER}mapped.size{$ELSEIF ECHOES OR TOFFEE OR ISLAND}mapped.Count{$ENDIF};
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.May), ResultOwnership(OwnershipKind.Retained)]
     method UniqueCopy: ImmutableQueue<T>;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method UniqueMutableCopy: Queue<T>;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.May), ResultOwnership(OwnershipKind.Retained)]
     method MutableVersion: Queue<T>;
   end;
 
   IQueue<T> = public interface(IImmutableQueue<T>)
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method Clear;
-    method Enqueue(Item: T);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method Enqueue([Ownership(OwnershipKind.Retained)] Item: T);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method Dequeue: T;
   end;
 
@@ -55,8 +65,11 @@ type
       {$ENDIF}
     end;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method Clear;
-    method Enqueue(Item: T);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method Enqueue([Ownership(OwnershipKind.Retained)] Item: T);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method Dequeue: T;
   end;
 

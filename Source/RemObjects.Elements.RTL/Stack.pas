@@ -8,7 +8,9 @@ type
 
   IImmutableStack<T> = public interface
     method Contains(Item: T): Boolean;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method Peek: nullable T;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method ToArray: array of T;
     property Count: Integer read;
   end;
@@ -21,19 +23,27 @@ type
     constructor; mapped to constructor();
 
     method Contains(Item: T): Boolean;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method Peek: nullable T;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method ToArray: array of T;
 
     property Count: Integer read {$IF COOPER}mapped.size{$ELSEIF ECHOES OR TOFFEE OR ISLAND}mapped.Count{$ENDIF};
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.May), ResultOwnership(OwnershipKind.Retained)]
     method UniqueCopy: ImmutableStack<T>;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method UniqueMutableCopy: Stack<T>;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.May), ResultOwnership(OwnershipKind.Retained)]
     method MutableVersion: Stack<T>;
   end;
 
   IStack<T> = public interface(IImmutableStack<T>)
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method Clear;
-    method Push(Item: T);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method Push([Ownership(OwnershipKind.Retained)] Item: T);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method Pop: T;
   end;
 
@@ -41,8 +51,11 @@ type
   public
     constructor; mapped to constructor();
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method Clear;
-    method Push(Item: T);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method Push([Ownership(OwnershipKind.Retained)] Item: T);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method Pop: T;
   end;
 

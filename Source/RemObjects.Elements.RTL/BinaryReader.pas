@@ -11,7 +11,7 @@ type
       constructor withBytes(aBinary.ToArray) InitialOffset(aOffset);
     end;
 
-    constructor withBytes(aBytes: array of Byte) InitialOffset(aOffset: UInt64 := 0);
+    constructor withBytes([Ownership(OwnershipKind.Retained)] aBytes: array of Byte) InitialOffset(aOffset: UInt64 := 0);
     begin
       fBytes := aBytes;
       fOffset := aOffset;
@@ -25,21 +25,25 @@ type
     // Read at specific offset
     //
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt64(aOffset: UInt64): UInt64; /*inline;*/
     begin
       result := ReadUInt64(var aOffset);
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt32(aOffset: UInt64): UInt32; /*inline;*/
     begin
       result := ReadUInt32(var aOffset);
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt16(aOffset: UInt64): UInt16; /*inline;*/
     begin
       result := ReadUInt16(var aOffset);
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt8(aOffset: UInt64): UInt16; /*inline;*/
     begin
       result := ReadUInt8(var aOffset);
@@ -47,6 +51,7 @@ type
 
     //
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadInt64(var aOffset: UInt64): UInt64;
     begin
       case Endianess of
@@ -55,6 +60,7 @@ type
       end;
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadInt32(var aOffset: UInt64): UInt32;
     begin
       case Endianess of
@@ -63,6 +69,7 @@ type
       end;
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadInt16(var aOffset: UInt64): UInt16;
     begin
       case Endianess of
@@ -71,31 +78,37 @@ type
       end;
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadInt64LE(var aOffset: UInt64): Int64;
     begin
       result := ReadUInt64LE(var aOffset) as Int64;
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadInt64BE(var aOffset: UInt64): UInt64;
     begin
       result := ReadUInt64BE(var aOffset) as Int64;
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadInt32LE(var aOffset: UInt64): UInt32;
     begin
       result := ReadUInt32LE(var aOffset) as Int32;
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadInt32BE(var aOffset: UInt64): UInt32;
     begin
       result := ReadUInt32BE(var aOffset) as Int32;
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadInt16LE(var aOffset: UInt64): UInt16;
     begin
       result := ReadUInt16LE(var aOffset) as Int16;
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadInt16BE(var aOffset: UInt64): UInt16;
     begin
       result := ReadUInt16BE(var aOffset) as Int16;
@@ -103,6 +116,7 @@ type
 
     //
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt64(var aOffset: UInt64): UInt64;
     begin
       case Endianess of
@@ -111,6 +125,7 @@ type
       end;
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt32(var aOffset: UInt64): UInt32;
     begin
       case Endianess of
@@ -119,6 +134,7 @@ type
       end;
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt16(var aOffset: UInt64): UInt16;
     begin
       case Endianess of
@@ -129,6 +145,7 @@ type
 
     //
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt64LE(var aOffset: UInt64): UInt64;
     begin
       result := (UInt64(fBytes[aOffset+0])) +
@@ -142,6 +159,7 @@ type
       inc(aOffset, 8);
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt64BE(var aOffset: UInt64): UInt64;
     begin
       result := (UInt64(fBytes[aOffset+7])) +
@@ -155,36 +173,42 @@ type
       inc(aOffset, 8);
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt32LE(var aOffset: UInt64): UInt32;
     begin
       result := (fBytes[aOffset+0]) + (fBytes[aOffset+1] shl 8) + (fBytes[aOffset+2] shl 16) + (fBytes[aOffset+3] shl 24);
       inc(aOffset, 4);
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt32BE(var aOffset: UInt64): UInt32;
     begin
       result := (fBytes[aOffset+3]) + (fBytes[aOffset+2] shl 8) + (fBytes[aOffset+1] shl 16) + (fBytes[aOffset+0] shl 24);
       inc(aOffset, 4);
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt16LE(var aOffset: UInt64): UInt16;
     begin
       result := (fBytes[aOffset+0]) + (fBytes[aOffset+1] shl 8);
       inc(aOffset, 2);
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt16BE(var aOffset: UInt64): UInt16;
     begin
       result := (fBytes[aOffset+1]) + (fBytes[aOffset+0] shl 8);
       inc(aOffset, 2);
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt8(var aOffset: UInt64): Byte; /*inline;*/
     begin
       result := fBytes[aOffset];
       inc(aOffset);
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method ReadGuid(var aOffset: UInt64): not nullable Guid;
     begin
       result := new Guid(fBytes, aOffset);
@@ -193,6 +217,7 @@ type
 
     //
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadDouble(var aOffset: UInt64): Double;
     begin
       {$IF ECHOES}
@@ -205,6 +230,7 @@ type
       {$ENDIF}
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadSingle(var aOffset: UInt64): Single;
     begin
       {$IF ECHOES}
@@ -219,6 +245,7 @@ type
 
     //
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadULEB128(var aOffset: UInt64): UInt32;
     begin
       var lByte := fBytes[aOffset];
@@ -268,6 +295,7 @@ type
       aOffset := lZero+1;
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method ReadByteArray(var aOffset: UInt64) Length(aLength: Integer): array of Byte;
     begin
       result := new Byte[aLength];
@@ -282,11 +310,13 @@ type
       inc(aOffset, aLength);
     end;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method ReadByteArray(aLength: Integer): array of Byte;
     begin
       result := ReadByteArray(var fOffset) Length(aLength);
     end;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method ReadByteArray: array of Byte;
     begin
       result := ReadByteArray(var fOffset) Length(Length-fOffset);
@@ -304,41 +334,49 @@ type
     // Read at current offset
     //
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method &Skip(aByteCount: UInt64);
     begin
       inc(fOffset, aByteCount);
     end;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt8: Byte;
     begin
       result := ReadUInt8(var fOffset);
     end;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt16: UInt16;
     begin
       result := ReadUInt8(var fOffset);
     end;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt32: UInt32;
     begin
       result := ReadUInt32(var fOffset);
     end;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadUInt64: UInt64;
     begin
       result := ReadUInt64(var fOffset);
     end;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method ReadDouble: Double;
     begin
       result := ReadDouble(var fOffset);
     end;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method ReadGuid: not nullable Guid;
     begin
       result := ReadGuid(var fOffset);
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Copied)]
     method FindNext(aByte: Byte): nullable UInt64;
     begin
       for i := fOffset to Length-1 do

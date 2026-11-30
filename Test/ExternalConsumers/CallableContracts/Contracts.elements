@@ -1,0 +1,32 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><AssemblyName>RTLContractMetadata</AssemblyName>
+    <TargetFramework>.NETCore10.0</TargetFramework><OutputPath>bin</OutputPath>
+    <CompilerBin Condition="'$(CompilerBin)' == ''">../../../../Elements/Bin/Core</CompilerBin>
+  </PropertyGroup>
+  <ItemGroup><Reference Include="#" />
+    <Reference Include="RemObjects.Elements"><HintPath>$(CompilerBin)/RemObjects.Elements.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Basics"><HintPath>$(CompilerBin)/RemObjects.Elements.Basics.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="Microsoft.Build.Framework"><HintPath>$(CompilerBin)/Microsoft.Build.Framework.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="Microsoft.Build.Utilities.Core"><HintPath>$(CompilerBin)/Microsoft.Build.Utilities.Core.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="Microsoft.Build"><HintPath>$(CompilerBin)/Microsoft.Build.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="Elements"><HintPath>$(CompilerBin)/Elements.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="Echoes"><HintPath>$(CompilerBin)/Echoes.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Code"><HintPath>$(CompilerBin)/RemObjects.Elements.Code.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Cirrus"><HintPath>$(CompilerBin)/RemObjects.Elements.Cirrus.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Compiler"><HintPath>$(CompilerBin)/RemObjects.Elements.Compiler.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Oxygene"><HintPath>$(CompilerBin)/RemObjects.Elements.Oxygene.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Hydrogene"><HintPath>$(CompilerBin)/RemObjects.Elements.Hydrogene.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Silver"><HintPath>$(CompilerBin)/RemObjects.Elements.Silver.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Iodine"><HintPath>$(CompilerBin)/RemObjects.Elements.Iodine.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Mercury"><HintPath>$(CompilerBin)/RemObjects.Elements.Mercury.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Gold"><HintPath>$(CompilerBin)/RemObjects.Elements.Gold.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Promethium"><HintPath>$(CompilerBin)/RemObjects.Elements.Promethium.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Echoes"><HintPath>$(CompilerBin)/RemObjects.Elements.Echoes.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Cooper"><HintPath>$(CompilerBin)/RemObjects.Elements.Cooper.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Toffee"><HintPath>$(CompilerBin)/RemObjects.Elements.Toffee.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Island"><HintPath>$(CompilerBin)/RemObjects.Elements.Island.dll</HintPath><Private>True</Private></Reference>
+    <Compile Include="Contracts.pas" />
+  </ItemGroup>
+  <Import Project="$(MSBuildExtensionsPath)/RemObjects Software/Elements/RemObjects.Elements.Echoes.targets" />
+</Project>

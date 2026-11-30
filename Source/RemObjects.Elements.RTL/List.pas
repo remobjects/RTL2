@@ -24,6 +24,7 @@ type
   {$IFDEF ISLAND AND TOFFEV2}where T is NSObject;{$ENDIF}
   {$IFDEF TOFFEE} where T is class;{$ENDIF}
   private
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method GetItem(&Index: Integer): T;
 
   public
@@ -33,20 +34,20 @@ type
     constructor(params anArray: array of T);
 
     method Contains(aItem: T): Boolean; inline;
-    method Exists(Match: Predicate<T>): Boolean;
-    method FindIndex(Match: Predicate<T>): Integer;
-    method FindIndex(StartIndex: Integer; Match: Predicate<T>): Integer;
-    method FindIndex(StartIndex: Integer; aCount: Integer; Match: Predicate<T>): Integer;
+    method Exists([Ownership(OwnershipKind.Borrowed)] Match: Predicate<T>): Boolean;
+    method FindIndex([Ownership(OwnershipKind.Borrowed)] Match: Predicate<T>): Integer;
+    method FindIndex(StartIndex: Integer; [Ownership(OwnershipKind.Borrowed)] Match: Predicate<T>): Integer;
+    method FindIndex(StartIndex: Integer; aCount: Integer; [Ownership(OwnershipKind.Borrowed)] Match: Predicate<T>): Integer;
 
-    method Find(Match: Predicate<T>): T;
-    method FindAll(Match: Predicate<T>): not nullable sequence of T;
-    method TrueForAll(Match: Predicate<T>): Boolean;
-    method ForEach(Action: Action<T>);
+    method Find([Ownership(OwnershipKind.Borrowed)] Match: Predicate<T>): T;
+    method FindAll([Ownership(OwnershipKind.Retained)] Match: Predicate<T>): not nullable sequence of T;
+    method TrueForAll([Ownership(OwnershipKind.Borrowed)] Match: Predicate<T>): Boolean;
+    method ForEach([Ownership(OwnershipKind.Borrowed)] Action: Action<T>);
 
     method IndexOf(aItem: T): Integer;
-    method IndexOf(aCallback: not nullable block (aItem: T): Boolean): Integer;
+    method IndexOf([Ownership(OwnershipKind.Borrowed)] aCallback: not nullable block (aItem: T): Boolean): Integer;
     method LastIndexOf(aItem: T): Integer;
-    method LastIndexOf(aCallback: not nullable block (aItem: T): Boolean): Integer;
+    method LastIndexOf([Ownership(OwnershipKind.Borrowed)] aCallback: not nullable block (aItem: T): Boolean): Integer;
 
     {$IF TOFFEEV2}
     method GetSequence: sequence of T;
@@ -62,14 +63,19 @@ type
 
     method ToSortedList(Comparison: Comparison<T>): not nullable ImmutableList<T>;
     {$IFDEF COOPER}
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method ToArray: not nullable array of T; inline;
     {$ELSE}
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method ToArray: not nullable array of T;
     {$ENDIF}
     method ToList<U>: not nullable ImmutableList<U>; {$IF TOFFEE}where U is class;{$ENDIF}
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.May), ResultOwnership(OwnershipKind.Retained)]
     method UniqueCopy: not nullable ImmutableList<T>;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method UniqueMutableCopy: not nullable List<T>;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.May), ResultOwnership(OwnershipKind.Retained)]
     method MutableVersion: not nullable List<T>;
 
     method SubList(aStartIndex: Int32): not nullable ImmutableList<T>; inline;
@@ -82,21 +88,25 @@ type
     [Obsolete] property FirstObject: not nullable T read self[0];
     [Obsolete] property LastObject: not nullable T read self[Count-1];
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method First: not nullable T;
     begin
       result := self[0];
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method FirstOrDefault: T;
     begin
       result := if Count > 0 then self[0];
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method Last: not nullable T;
     begin
       result := self[Count-1];
     end;
 
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method LastOrDefault: T;
     begin
       result := if Count > 0 then self[Count-1];
@@ -116,15 +126,19 @@ type
   end;
 
   IList<T> = public interface (IImmutableList<T>)
-    method &Add(aItem: T): T;
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
+    method &Add([Ownership(OwnershipKind.Retained)] aItem: T): T;
     method &Add(params Items: nullable array of T);
     method &Add(Items: nullable sequence of T);
 
     method &Remove(aItem: T): Boolean;
     method &Remove(aItems: sequence of T);
-    method &Remove(aMatch: Predicate<T>);
+    method &Remove([Ownership(OwnershipKind.Borrowed)] aMatch: Predicate<T>);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method RemoveAll;
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method RemoveAt(aIndex: Integer);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method RemoveRange(aIndex: Integer; aCount: Integer);
   end;
 
@@ -133,8 +147,10 @@ type
     where T is class;
   {$ENDIF}
   private
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method GetItem(&Index: Integer): T;
-    method SetItem(&Index: Integer; Value: T);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method SetItem(&Index: Integer; [Ownership(OwnershipKind.Retained)] Value: T);
 
   public
 
@@ -145,7 +161,8 @@ type
     constructor withCapacity(aCapacity: Integer);
     constructor withRepeatedValue(aValue: T; aCount: Integer);
 
-    method &Add(aItem: T): T; inline;
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
+    method &Add([Ownership(OwnershipKind.Retained)] aItem: T): T; inline;
     {$IF TOFFEEV2}
     method &Add(Items: nullable List<T>); inline; // prevents "ambiguous ovwerload" with Add(sequence of T))
     {$ENDIF}
@@ -156,18 +173,24 @@ type
     method &Remove(aItem: T): Boolean; inline;
     method &Remove(aItems: ImmutableList<T>); inline;
     method &Remove(aItems: sequence of T); inline;
-    method &Remove(aMatch: Predicate<T>); inline;
+    method &Remove([Ownership(OwnershipKind.Borrowed)] aMatch: Predicate<T>); inline;
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method RemoveAll; inline;
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method RemoveAt(aIndex: Integer); inline;
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method RemoveRange(aIndex: Integer; aCount: Integer); inline;
 
     method ReplaceAt(aIndex: Integer; aNewObject: T): T; inline;
     method ReplaceRange(aIndex: Integer; aCount: Integer; aNewObjects: ImmutableList<T>): T;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method RemoveFirstObject; inline;
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method RemoveLastObject; inline;
 
-    method Insert(&Index: Integer; aItem: T); inline;
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method Insert(&Index: Integer; [Ownership(OwnershipKind.Retained)] aItem: T); inline;
     method InsertRange(&Index: Integer; Items: List<T>); inline;
     method InsertRange(&Index: Integer; Items: array of T);
 
@@ -205,7 +228,7 @@ type
   ListHelpers = assembly static class
   public
     method AddRange<T>(aSelf: List<T>; aArr: array of T);
-    method FindIndex<T>(aSelf: ImmutableList<T>;StartIndex: Integer; aCount: Integer; Match: Predicate<T>): Integer;
+    method FindIndex<T>(aSelf: ImmutableList<T>;StartIndex: Integer; aCount: Integer; [Ownership(OwnershipKind.Borrowed)] Match: Predicate<T>): Integer;
     method Find<T>(aSelf: ImmutableList<T>;Match: Predicate<T>): T;
     method ForEach<T>(aSelf: ImmutableList<T>;Action: Action<T>);
     method TrueForAll<T>(aSelf: ImmutableList<T>;Match: Predicate<T>): Boolean;

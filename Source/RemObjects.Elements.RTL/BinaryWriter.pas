@@ -3,7 +3,7 @@
 type
   BinaryWriter = public class
   public
-    constructor withBinary(aBinary: Binary);
+    constructor withBinary([Ownership(OwnershipKind.Retained)] aBinary: Binary);
     begin
       fStream := aBinary;
     end;
@@ -11,6 +11,7 @@ type
     property Endianess: Endianess := Endianess.Little;
 
     // UInt64
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteUInt64(value: UInt64);
     begin
       case Endianess of
@@ -20,6 +21,7 @@ type
     end;
 
     // UInt32
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteUInt32(value: UInt32);
     begin
       case Endianess of
@@ -29,6 +31,7 @@ type
     end;
 
     // UInt16
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteUInt16(value: UInt16);
     begin
       case Endianess of
@@ -38,30 +41,35 @@ type
     end;
 
     // Int64
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteInt64(value: Int64);
     begin
       WriteUInt64(UInt64(value));
     end;
 
     // Int32
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteInt32(value: Int32);
     begin
       WriteUInt32(UInt32(value));
     end;
 
     // Int16
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteInt16(value: Int16);
     begin
       WriteUInt16(UInt16(value));
     end;
 
     // UInt8
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteUInt8(value: Byte);
     begin
       fStream.Write([value], 0, 1);
     end;
 
     // Guid
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteGuid(value: Guid);
     begin
       var bytes := value.ToByteArray();
@@ -69,6 +77,7 @@ type
     end;
 
     // Double
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteDouble(value: Double);
     begin
       {$IF ECHOES}
@@ -82,6 +91,7 @@ type
       {$ENDIF}
     end;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteSingle(value: Single);
     begin
       {$IF ECHOES}
@@ -95,7 +105,8 @@ type
       {$ENDIF}
     end;
 
-    method WriteByteArray(aArray: array of Byte);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method WriteByteArray([Ownership(OwnershipKind.Borrowed), Mutates(MutationKind.Never)] aArray: array of Byte);
     begin
       fStream.Write(aArray);
     end;
@@ -106,6 +117,7 @@ type
     // Write methods for Little-Endian (LE) and Big-Endian (BE)
 
     // UInt64LE
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteUInt64LE(value: UInt64);
     begin
       var bytes: array of Byte := [
@@ -122,6 +134,7 @@ type
     end;
 
     // UInt64BE
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteUInt64BE(value: UInt64);
     begin
       var bytes: array of Byte := [
@@ -138,6 +151,7 @@ type
     end;
 
     // UInt32LE
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteUInt32LE(value: UInt32);
     begin
       var bytes: array of Byte := [
@@ -150,6 +164,7 @@ type
     end;
 
     // UInt32BE
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteUInt32BE(value: UInt32);
     begin
       var bytes: array of Byte := [
@@ -162,6 +177,7 @@ type
     end;
 
     // UInt16LE
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteUInt16LE(value: UInt16);
     begin
       var bytes: array of Byte := [
@@ -172,6 +188,7 @@ type
     end;
 
     // UInt16BE
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteUInt16BE(value: UInt16);
     begin
       var bytes: array of Byte := [
@@ -184,42 +201,49 @@ type
 //
 
     // Int64LE
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteInt64LE(value: Int64);
     begin
       WriteUInt64LE(value as UInt64);
     end;
 
     // Int64BE
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteInt64BE(value: Int64);
     begin
       WriteUInt64BE(value as UInt64);
     end;
 
     // Int32LE
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteInt32LE(value: Int32);
     begin
       WriteUInt32LE(value as UInt32);
     end;
 
     // Int32BE
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteInt32BE(value: Int32);
     begin
       WriteUInt32BE(value as UInt32);
     end;
 
     // Int16LE
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteInt16LE(value: Int16);
     begin
       WriteUInt16LE(value as UInt16);
     end;
 
     // Int16BE
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteInt16BE(value: Int16);
     begin
       WriteUInt16BE(value as UInt16);
     end;
 
     // Int8
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method WriteInt8(value: SByte);
     begin
       WriteUInt8(value as Byte);

@@ -25,9 +25,9 @@ type
   public
     {$IF TOFFEE OR ECHOES OR ISLAND}constructor; mapped to constructor();{$ENDIF}
     {$IF COOPER}constructor; empty;{$ENDIF}
-    constructor(aArray: not nullable array of Byte; aOffset: Integer; aCount: Integer);
-    constructor(aArray: not nullable array of Byte; aCount: Integer);
-    constructor(aArray: not nullable array of Byte);
+    constructor([Ownership(OwnershipKind.Borrowed), Mutates(MutationKind.Never)] aArray: not nullable array of Byte; aOffset: Integer; aCount: Integer);
+    constructor([Ownership(OwnershipKind.Borrowed), Mutates(MutationKind.Never)] aArray: not nullable array of Byte; aCount: Integer);
+    constructor([Ownership(OwnershipKind.Borrowed), Mutates(MutationKind.Never)] aArray: not nullable array of Byte);
     constructor(Bin: not nullable ImmutableBinary);
 
     method &Read(Range: Range): array of Byte;
@@ -58,15 +58,18 @@ type
   Binary = public class(ImmutableBinary) {$IF ECHOES OR ISLAND OR TOFFEE}mapped to PlatformBinary{$ENDIF}
   public
     constructor;
-    constructor(aArray: array of Byte);
+    constructor([Ownership(OwnershipKind.Borrowed), Mutates(MutationKind.Never)] aArray: array of Byte);
     constructor(Bin: ImmutableBinary);
 
     method Assign(Bin: ImmutableBinary);
     method Clear;
 
-    method &Write(Buffer: array of Byte; Offset: Integer; Count: Integer);
-    method &Write(Buffer: array of Byte; Count: Integer);
-    method &Write(Buffer: array of Byte);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method &Write([Ownership(OwnershipKind.Borrowed), Mutates(MutationKind.Never)] Buffer: array of Byte; Offset: Integer; Count: Integer);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method &Write([Ownership(OwnershipKind.Borrowed), Mutates(MutationKind.Never)] Buffer: array of Byte; Count: Integer);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method &Write([Ownership(OwnershipKind.Borrowed), Mutates(MutationKind.Never)] Buffer: array of Byte);
     method &Write(Bin: Binary);
 
     {$IF TOFFEE}

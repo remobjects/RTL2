@@ -25,6 +25,7 @@ type
     property Rows: Integer; readonly;
     property Columns: Integer; readonly;
 
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
     method Clear;
     begin
       Buffer.Append(#27'[2J');
@@ -32,7 +33,8 @@ type
 
     // Draw a row of single-cell text, clipping to the viewport. Position
     // individual cells to suppress auto-wrap when a resize shrinks the window.
-    method WriteLine(aRow: Integer; aText: not nullable String);
+    [Mutates(MutationKind.Sometimes), ReceiverEscape(ReceiverEscapeKind.Never)]
+    method WriteLine(aRow: Integer; [Ownership(OwnershipKind.Borrowed)] aText: not nullable String);
     begin
       if (aRow < 1) or (aRow > Rows) then exit;
       Buffer.Append(#27 + $'[{aRow};1H');
@@ -172,9 +174,11 @@ type
     // Java applications supply raw input and viewport dimensions from their
     // console backend. aRead returns an input code, Timeout while idle, or
     // EndOfInput. The caller owns the writer and restores the raw console mode.
-    class method RunFullScreen(aWriter: not nullable java.io.PrintWriter;
-                               aRows, aColumns, aRead: not nullable TerminalQuery;
-                               aBody: not nullable block): Boolean;
+    class method RunFullScreen([Ownership(OwnershipKind.Retained)] aWriter: not nullable java.io.PrintWriter;
+                               [Ownership(OwnershipKind.Retained)] aRows: not nullable TerminalQuery;
+                               [Ownership(OwnershipKind.Retained)] aColumns: not nullable TerminalQuery;
+                               [Ownership(OwnershipKind.Retained)] aRead: not nullable TerminalQuery;
+                               [Ownership(OwnershipKind.Borrowed)] aBody: not nullable block): Boolean;
     begin
       locking typeOf(Terminal) do begin
         if fOpen or assigned(fWriter) then exit false;
@@ -202,7 +206,7 @@ type
 
     // Run an interactive alternate-screen session, restoring the cursor and
     // the original console mode when the callback returns or raises.
-    class method RunFullScreen(aBody: not nullable block): Boolean;
+    class method RunFullScreen([Ownership(OwnershipKind.Borrowed)] aBody: not nullable block): Boolean;
     begin
       if not Open then exit false;
       try
@@ -214,7 +218,7 @@ type
     end;
 
   private
-    class method RunScreenBody(aBody: not nullable block);
+    class method RunScreenBody([Ownership(OwnershipKind.Borrowed)] aBody: not nullable block);
     begin
       try
         Send(#27'[?1049h'#27'[?25l');
@@ -227,7 +231,7 @@ type
   public
     // Ask the caller to draw on entry and after a resize while waiting for
     // input. Return the next key, or EndOfInput when the input closes.
-    class method ReadKey(aDraw: not nullable block(aFrame: not nullable TerminalFrame)): Integer;
+    class method ReadKey([Ownership(OwnershipKind.Borrowed)] aDraw: not nullable block(aFrame: not nullable TerminalFrame)): Integer;
     begin
       var lDrawnRows := -1;
       var lDrawnColumns := -1;
