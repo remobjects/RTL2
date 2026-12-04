@@ -2,13 +2,66 @@
 
 type
   HttpResponse = public partial class({$IF ECHOES OR ISLAND}IDisposable{$ENDIF})
+  private
+
+    method GetContentType: nullable String;
+    begin
+      result := Headers["Content-Type"];
+      if assigned(result) then
+        exit;
+      for each lName in Headers.Keys do
+        if lName.EqualsIgnoringCaseInvariant("Content-Type") then
+          exit Headers[lName];
+    end;
+
+    method ResponseTextEncoding(aEncoding: nullable Encoding): not nullable Encoding;
+    begin
+      if assigned(aEncoding) then
+        exit aEncoding as not nullable;
+
+      var lContentType := ContentType;
+      if not assigned(lContentType) then
+        exit Encoding.Default;
+
+      // Only semicolons outside quoted parameter values separate parameters.
+      var lQuoted := false;
+      var lEscaped := false;
+      var lParameterStart := -1;
+      for i: Integer := 0 to lContentType.Length do begin
+        if i < lContentType.Length then begin
+          var lCharacter := lContentType[i];
+          if lEscaped then begin
+            lEscaped := false;
+            continue;
+          end;
+          if lQuoted and (lCharacter = '\') then begin
+            lEscaped := true;
+            continue;
+          end;
+          if lCharacter = '"' then
+            lQuoted := not lQuoted;
+          if lQuoted or (lCharacter ≠ ';') then
+            continue;
+        end;
+        if not lQuoted and (lParameterStart >= 0) then begin
+          var lParameter := lContentType.Substring(lParameterStart, i-lParameterStart).SplitAtFirstOccurrenceOf('=');
+          if (lParameter.Count = 2) and lParameter[0].Trim.EqualsIgnoringCaseInvariant("charset") then begin
+            var lName := lParameter[1].Trim.Trim('"');
+            exit coalesce(Encoding.GetEncoding(lName), Encoding.Default);
+          end;
+        end;
+        lParameterStart := i+1;
+      end;
+      result := Encoding.Default;
+    end;
+
   public
     property Headers: not nullable ImmutableDictionary<String,String> read private write;
     property Code: Int32 read assembly write;
     property Success: Boolean read (Exception = nil) and (Code < 300);
     property Exception: nullable Exception public read assembly write;
 
-    property ContentType: nullable String read Headers["Content-Type"];
+    property ContentType: nullable String read GetContentType;
     property ContentEncoding: nullable String read Headers["Content-Encoding"];
 
     //
@@ -17,13 +70,12 @@ type
 
     method GetContentAsString(aEncoding: Encoding := nil; aContentCallback: not nullable HttpContentResponseBlock<String>);
     begin
-      if aEncoding = nil then
-        aEncoding := Encoding.Default;
+      var lEncoding := ResponseTextEncoding(aEncoding);
 
       GetContentAsBinary begin
         if aResponseContent.Success then begin
           try
-            aContentCallback(new HttpResponseContent<String>(Content := aEncoding.GetString(aResponseContent.Content.ToArray)))
+            aContentCallback(new HttpResponseContent<String>(Content := lEncoding.GetString(aResponseContent.Content.ToArray)))
           except
             on e: Exception do
               aContentCallback(new HttpResponseContent<String>(Exception := e));
@@ -44,8 +96,7 @@ type
 
     method GetContentAsStreamedStringControlled(aEncoding: Encoding := nil; aContentCallback: not nullable HttpControlledStringStreamResponseBlock<String>);
     begin
-      if aEncoding = nil then
-        aEncoding := Encoding.Default;
+      var lEncoding := ResponseTextEncoding(aEncoding);
 
       var lPendingData := new Binary;
       var lStopped := false;
@@ -58,7 +109,7 @@ type
         if aData:Length > 0 then begin
           lPendingData.Write(aData.ToArray);
           try
-            var s := aEncoding.TryGetString(lPendingData);
+            var s := lEncoding.TryGetString(lPendingData);
             if assigned(s) then begin
               lPendingData.Clear;
               result := aContentCallback(s, false);
@@ -77,7 +128,7 @@ type
         if aDone then begin
           if lPendingData.Length > 0 then begin
             try
-              var s := aEncoding.TryGetString(lPendingData);
+              var s := lEncoding.TryGetString(lPendingData);
               if assigned(s) then
                 result := aContentCallback(s, false);
               if result = HttpStreamCallbackResult.StopReading then begin
@@ -135,12 +186,9 @@ type
     {$IF WEBASSEMBLY}[Warning("Synchronous requests are not supported on WebAssembly")]{$ENDIF}
     method GetContentAsStringSynchronous(aEncoding: Encoding := nil): not nullable String;
     begin
-      if aEncoding = nil then
-        aEncoding := Encoding.Default;
-
-      //{$IF COOPER}
+      var lEncoding := ResponseTextEncoding(aEncoding);
       var lContent := GetContentAsBinarySynchronous();
-      result := aEncoding.GetString(lContent.ToArray);
+      result := lEncoding.GetString(lContent.ToArray);
     end;
 
     //
@@ -607,7 +655,8 @@ type
       Connection := aConnection;
       Code := Connection.getResponseCode;
       Headers := new Dictionary<String,String>();
-      var i := 0;
+      // Header index zero contains the status line and has no field name.
+      var i := 1;
       var lHeaders := new Dictionary<String,String>;
       loop begin
         var lKey := Connection.getHeaderFieldKey(i);

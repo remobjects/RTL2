@@ -9,6 +9,23 @@ type
   private
   protected
   public
+    {$IF TOFFEE}
+    // Formatting a generated document must release its XML tree with the document.
+    method GeneratedDocumentDoesNotRetainRoot;
+    begin
+      var lRoots := Foundation.NSHashTable.weakObjectsHashTable;
+      using autoreleasepool do begin
+        var lOptions := new XmlFormattingOptions(WhitespaceStyle := XmlWhitespaceStyle.PreserveWhitespaceAroundText,
+          NewLineForElements := true, NewLineForAttributes := true);
+        var lDocument := XmlDocument.WithRootElement("Cache");
+        lRoots.addObject(lDocument.Root);
+        lDocument.Root.AddElement("Reference", nil, "Probe.dll");
+        Check.IsTrue(lDocument.ToString(lOptions).Contains("Probe.dll"));
+      end;
+      Check.AreEqual(Integer(lRoots.allObjects.count), 0);
+    end;
+    {$ENDIF}
+
     method FirstTest;
     begin
 

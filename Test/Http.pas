@@ -127,6 +127,8 @@ type
     fStatusCode: Integer;
     fStopping: Boolean;
     fFailure: Exception;
+    fContentType: String;
+    fBody: array of Byte;
 
     method Serve;
     begin
@@ -141,11 +143,10 @@ type
                 lLine := lReader.ReadLine;
             end;
 
-            var lBody := Encoding.UTF8.GetBytes(Body);
             var lHeaders := Encoding.UTF8.GetBytes($"HTTP/1.1 {fStatusCode} Test" + #13#10 +
-              'Content-Type: application/json' + #13#10 +
+              'content-type: ' + fContentType + #13#10 +
               'X-Request-Id: local-http-test' + #13#10 +
-              $"Content-Length: {lBody.Length}" + #13#10 +
+              $"Content-Length: {fBody.Length}" + #13#10 +
               'Connection: close' + #13#10#13#10);
             lStream.Write(lHeaders, 0, lHeaders.Length);
             lStream.Flush;
@@ -153,7 +154,7 @@ type
             // Send the body only after the caller receives the response or exception.
             if not fReleaseBody.Wait(5000) then
               raise new Exception('Timed out waiting to release the test response body.');
-            lStream.Write(lBody, 0, lBody.Length);
+            lStream.Write(fBody, 0, fBody.Length);
           end;
       except
         on E: Exception do
@@ -164,9 +165,11 @@ type
 
   public
 
-    constructor(aStatusCode: Integer);
+    constructor(aStatusCode: Integer; aContentType: String := 'application/json'; aBody: array of Byte := nil);
     begin
       fStatusCode := aStatusCode;
+      fContentType := aContentType;
+      fBody := coalesce(aBody, Encoding.UTF8.GetBytes(Body));
       fListener := new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
       fListener.Start;
       Port := (fListener.LocalEndpoint as System.Net.IPEndPoint).Port;
@@ -206,6 +209,62 @@ type
 
   HttpErrorResponseTests = public class(Test)
   public
+
+    method TestDeclaredCharsetIsUsedByStringReaders;
+    begin
+      var lContentType := 'text/plain; title="other; charset=UTF-8"; ChArSeT="ISO-8859-1"';
+      var lBody: array of Byte := [$43, $61, $66, $E9];
+      using lServer := new LoopbackHttpErrorServer(200, lContentType, lBody) do
+        using lResponse := Http.ExecuteRequestSynchronous(lServer.CreateRequest) do begin
+          lServer.ReleaseBody;
+          Check.AreEqual('Café', lResponse.GetContentAsStringSynchronous);
+        end;
+
+      using lServer := new LoopbackHttpErrorServer(200, 'text/plain; charset=ISO-8859-1', lBody) do
+        using lResponse := Http.ExecuteRequestSynchronous(lServer.CreateRequest) do
+          using lFinished := new System.Threading.ManualResetEventSlim do begin
+            var lContent: nullable HttpResponseContent<String>;
+            lServer.ReleaseBody;
+            lResponse.GetContentAsString(nil, content -> begin
+              lContent := content;
+              lFinished.Set;
+            end);
+            Check.IsTrue(lFinished.Wait(5000));
+            Check.AreEqual('Café', lContent:Content);
+          end;
+
+      using lServer := new LoopbackHttpErrorServer(200, 'text/plain; charset=ISO-8859-1', lBody) do
+        using lResponse := Http.ExecuteRequestSynchronous(lServer.CreateRequest) do
+          using lFinished := new System.Threading.ManualResetEventSlim do begin
+            var lText := new StringBuilder;
+            lServer.ReleaseBody;
+            lResponse.GetContentAsStreamedString(nil, (text, done) -> begin
+              if assigned(text) then
+                lText.Append(text);
+              if done then
+                lFinished.Set;
+            end);
+            Check.IsTrue(lFinished.Wait(5000));
+            Check.AreEqual('Café', lText.ToString);
+          end;
+    end;
+
+    method TestExplicitEncodingAndFallback;
+    begin
+      var lBody := Encoding.UTF8.GetBytes('Café');
+      for each lContentType in ['text/plain', 'text/plain; charset=rtl2-unknown'] do
+        using lServer := new LoopbackHttpErrorServer(200, lContentType, lBody) do
+          using lResponse := Http.ExecuteRequestSynchronous(lServer.CreateRequest) do begin
+            lServer.ReleaseBody;
+            Check.AreEqual('Café', lResponse.GetContentAsStringSynchronous);
+          end;
+
+      using lServer := new LoopbackHttpErrorServer(200, 'text/plain; charset=ISO-8859-1', lBody) do
+        using lResponse := Http.ExecuteRequestSynchronous(lServer.CreateRequest) do begin
+          lServer.ReleaseBody;
+          Check.AreEqual('Café', lResponse.GetContentAsStringSynchronous(Encoding.UTF8));
+        end;
+    end;
 
     method TestSynchronousExceptionPreservesResponse;
     begin
