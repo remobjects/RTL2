@@ -226,10 +226,23 @@ type
         aContentCallback(new HttpResponseContent<ImmutableBinary>(Exception := coalesce(Exception, new HttpException("No data received", nil))));
       {$ELSEIF ECHOES}
       async begin
-        var allData := new System.IO.MemoryStream();
-        using lStream := {$IF HTTPCLIENT}await response.Content.ReadAsStreamAsync(){$ELSE}Response.GetResponseStream(){$ENDIF} do
-          lStream.CopyTo(allData);
-        aContentCallback(new HttpResponseContent<ImmutableBinary>(Content := allData));
+        var lResult: HttpResponseContent<ImmutableBinary>;
+        try
+          using lData := new System.IO.MemoryStream do begin
+            using lStream := {$IF HTTPCLIENT}await Response.Content.ReadAsStreamAsync(){$ELSE}Response.GetResponseStream(){$ENDIF} do begin
+              {$IF HTTPCLIENT}
+              await lStream.CopyToAsync(lData, 81920, ReadCancellationToken);
+              {$ELSE}
+              await lStream.CopyToAsync(lData);
+              {$ENDIF}
+            end;
+            lResult := new HttpResponseContent<ImmutableBinary>(Content := new ImmutableBinary(lData.ToArray));
+          end;
+        except
+          on E: Exception do
+            lResult := new HttpResponseContent<ImmutableBinary>(Exception := E);
+        end;
+        aContentCallback(lResult);
       end;
       {$ELSEIF WEBASSEMBLY}
       raise new NotImplementedException("Binary data is not supported on WebAssembly")
@@ -296,23 +309,29 @@ type
       end;
       {$ELSEIF ECHOES}
       async begin
-        using lStream := {$IF HTTPCLIENT}await response.Content.ReadAsStreamAsync(){$ELSE}Response.GetResponseStream(){$ENDIF} do begin
-          var lBytesRead: Int64;
-          var lBufferSize := 8192; // You can choose an appropriate buffer size
-          var lBuffer := new Byte[lBufferSize];
-          repeat
-            lBytesRead := lStream.Read(lBuffer, 0, lBufferSize);
-            if lBytesRead > 0 then begin
+        try
+          using lStream := {$IF HTTPCLIENT}await response.Content.ReadAsStreamAsync(){$ELSE}Response.GetResponseStream(){$ENDIF} do begin
+            var lBuffer := new Byte[8192];
+            loop begin
+              {$IF HTTPCLIENT}
+              var lBytesRead := await lStream.ReadAsync(lBuffer, 0, lBuffer.Length, ReadCancellationToken);
+              {$ELSE}
+              var lBytesRead := await lStream.ReadAsync(lBuffer, 0, lBuffer.Length);
+              {$ENDIF}
+              if lBytesRead = 0 then
+                break;
               var lData := new ImmutableBinary(lBuffer, 0, lBytesRead);
               if aContentCallback(lData, false) = HttpStreamCallbackResult.StopReading then begin
-                Cancel();
+                Cancel;
                 exit;
               end;
             end;
-          until lBytesRead = 0;
-          aContentCallback(nil, true);
+          end;
+        except
+          on E: Exception do
+            Exception := E;
         end;
-        {$HINT implement proper streaming}
+        aContentCallback(nil, true);
       end;
       {$ELSEIF WEBASSEMBLY}
       raise new NotImplementedException("Binary data is not supported on WebAssembly")

@@ -372,7 +372,12 @@ begin
 
         cts := new System.Threading.CancellationTokenSource();
         cts.CancelAfter(TimeSpan.From(aRequest.Timeout));
-        locking aRequest.Monitor do aRequest.fCancelSource := cts;
+        locking aRequest.Monitor do begin
+          // Cancel may win while the HTTP client is still being prepared.
+          if aRequest.fCancelRequested then
+            cts.Cancel;
+          aRequest.fCancelSource := cts;
+        end;
 
         var lRepsonseMessage := await lClient.SendAsync(lRequestMessage, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cts.Token);
         locking aRequest.Monitor do aRequest.fCancelSource := nil;

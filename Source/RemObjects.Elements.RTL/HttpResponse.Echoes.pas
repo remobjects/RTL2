@@ -69,6 +69,16 @@ type
     end;
     {$ENDIF}
 
+    {$IF HTTPCLIENT}
+    method ReadCancellationToken: System.Threading.CancellationToken;
+    begin
+      locking self do
+        if assigned(fCancelSource) then
+          exit fCancelSource.Token;
+      exit System.Threading.CancellationToken.None;
+    end;
+    {$ENDIF}
+
     method CancelResponse(aCancelTransport: Boolean := true);
     begin
       {$IF HTTPCLIENT}

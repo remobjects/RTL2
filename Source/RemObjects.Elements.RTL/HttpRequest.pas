@@ -77,6 +77,7 @@ type
     var fCancelTask: NSURLSessionDataTask;
     {$ELSEIF ECHOES}
     var fCancelSource: System.Threading.CancellationTokenSource;
+    var fCancelRequested: Boolean;
     var fCancelWebRequest: System.Net.HttpWebRequest;
     {$ELSEIF COOPER}
     var fCancelConnection: java.net.HttpURLConnection;
@@ -181,12 +182,19 @@ begin
   var src: System.Threading.CancellationTokenSource;
   var req: System.Net.HttpWebRequest;
   locking Monitor do begin
+    fCancelRequested := true;
     src := fCancelSource;
     fCancelSource := nil;
     req := fCancelWebRequest;
     fCancelWebRequest := nil;
   end;
-  src:Cancel();
+  try
+    src:Cancel();
+  except
+    on System.ObjectDisposedException do begin
+      // The HTTP failure path released the token after Cancel took its handle.
+    end;
+  end;
   req:Abort();
   {$ELSEIF COOPER}
   var conn: java.net.HttpURLConnection;
