@@ -1111,7 +1111,7 @@ begin
         fNodes.Add(new XmlText(self, Value := aElement.fParent.Indent));
         fNodes.RemoveAt(LastNodePos);
       end;
-     end
+    end
      else begin
         fNodes.Add(new XmlText(self, Value := aElement.fParent.Indent+ aElement.Document.fFormatOptions.Indentation));
         fNodes.Add(aElement);

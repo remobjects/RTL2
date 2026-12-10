@@ -861,7 +861,7 @@ begin
           Tokenizer.Next;
         end;
       end;
-    end
+  end
     else  if Tokenizer.Token = XmlTokenKind.EmptyElementEnd then begin
       result.NodeRange.EndLine := Tokenizer.Row;
       result.NodeRange.EndColumn := Tokenizer.Column+2;
