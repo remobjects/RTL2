@@ -371,7 +371,7 @@ begin
           lRequestMessage.Headers.Add(k, aRequest.Headers[k]);
 
         cts := new System.Threading.CancellationTokenSource();
-        cts.CancelAfter(TimeSpan.From(aRequest.Timeout));
+        // HttpClient.Timeout ends at the headers. The response owns this token for explicit cancellation.
         locking aRequest.Monitor do begin
           // Cancel may win while the HTTP client is still being prepared.
           if aRequest.fCancelRequested then
@@ -701,7 +701,7 @@ begin
         lRequestMessage.Headers.Add(k, aRequest.Headers[k]);
 
       lCts := new System.Threading.CancellationTokenSource();
-      lCts.CancelAfter(TimeSpan.From(aRequest.Timeout));
+      // HttpClient.Timeout ends at the headers. The response owns this token for explicit cancellation.
       locking aRequest.Monitor do aRequest.fCancelSource := lCts;
       try
         var lResponseMessage := lClient.SendAsync(lRequestMessage, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, lCts.Token).Result;
