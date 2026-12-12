@@ -24,6 +24,11 @@ type
       end;
     end;
 
+    method WaitForTransportCompletion;
+    begin
+      fIncomingDataComplete.WaitFor;
+    end;
+
     method WaitForCompletion(aTimeout: Milliseconds): Boolean;
     begin
       result := fIncomingDataComplete.WaitFor(aTimeout);

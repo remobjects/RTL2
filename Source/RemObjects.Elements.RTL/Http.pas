@@ -1081,18 +1081,27 @@ begin
     lResponseStarted.Set;
   end);
 
-  var lWaitTimeout := Milliseconds(aRequest.Timeout * 1000);
-  if not lResponseStarted.WaitFor(lWaitTimeout) then begin
-    aRequest.Cancel();
-    lResponse := new HttpResponse withException(new RTLException("HTTP request timed out before receiving response headers."));
+  if aRequest.UseTransferIdleTimeout then begin
+    // The native task times out on network inactivity, including while the URL
+    // loading system is buffering bytes before delivering a delegate callback.
+    lResponseStarted.WaitFor;
+    if assigned(lResponse) and not assigned(lResponse.Exception) then
+      lResponse.WaitForTransportCompletion;
   end
-  else if not assigned(lResponse) then begin
-    aRequest.Cancel();
-    lResponse := new HttpResponse withException(new RTLException("HTTP request did not provide a response."));
-  end
-  else if not lResponse.WaitForCompletion(lWaitTimeout) then begin
-    aRequest.Cancel();
-    lResponse.Exception := new RTLException("HTTP request timed out while receiving the response.");
+  else begin
+    var lWaitTimeout := Milliseconds(aRequest.Timeout * 1000);
+    if not lResponseStarted.WaitFor(lWaitTimeout) then begin
+      aRequest.Cancel();
+      lResponse := new HttpResponse withException(new RTLException("HTTP request timed out before receiving response headers."));
+    end
+    else if not assigned(lResponse) then begin
+      aRequest.Cancel();
+      lResponse := new HttpResponse withException(new RTLException("HTTP request did not provide a response."));
+    end
+    else if not lResponse.WaitForCompletion(lWaitTimeout) then begin
+      aRequest.Cancel();
+      lResponse.Exception := new RTLException("HTTP request timed out while receiving the response.");
+    end;
   end;
 
   if assigned(lResponse.Exception) then begin

@@ -42,6 +42,10 @@ type
     property Proxy: HttpProxySettings;
 
     property Timeout: Seconds := 10s;
+    {$IF DARWIN}
+    // Synchronous requests can opt into NSURLSession's transfer inactivity timer.
+    property UseTransferIdleTimeout: Boolean;
+    {$ENDIF}
     property UploadProgress: HttpProgressBlock;
     property DownloadProgress: HttpProgressBlock;
     property ResponseHeadersReceived: HttpResponseHeadersBlock;
