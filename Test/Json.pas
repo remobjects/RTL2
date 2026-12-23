@@ -1,4 +1,5 @@
 ﻿namespace RemObjects.Elements.RTL.Tests;
+// Negative JSON regression tests pass the exact RTL exception type by reference on Island Darwin.
 
 uses
   RemObjects.Elements.RTL,
@@ -6,7 +7,7 @@ uses
 
 type
   {$IF ISLAND AND DARWIN}
-  JsonTestException = Foundation.Exception;
+  JsonTestException = RemObjects.Elements.RTL.Exception;
   {$ELSE}
   JsonTestException = Exception;
   {$ENDIF}
