@@ -106,12 +106,19 @@ end;
 
 method Encoding.GetBytes(aValue: String) includeBOM(aIncludeBOM: Boolean): not nullable array of Byte;
 begin
-  {$WARNING Still needs to handle BOM option for non-Toffee and non-UTF-8}
+  {$WARNING Still needs to handle BOM option for non-UTF-8 encodings}
   ArgumentNullException.RaiseIfNil(aValue, "aValue");
   {$IF COOPER}
   var Buffer := java.nio.charset.Charset(self).encode(aValue);
-  result := new Byte[Buffer.remaining];
-  Buffer.get(result);
+  // Java UTF-8 encoding omits the signature even when the caller requests it.
+  var lOffset := if isUTF8 and aIncludeBOM then 3 else 0;
+  result := new Byte[Buffer.remaining + lOffset];
+  if lOffset <> 0 then begin
+    result[0] := $EF;
+    result[1] := $BB;
+    result[2] := $BF;
+  end;
+  Buffer.get(result, lOffset, Buffer.remaining);
   {$ELSEIF TOFFEE}
   var lResult := ((aValue as NSString).dataUsingEncoding(self.AsNSStringEncoding) allowLossyConversion(true) as ImmutableBinary);
   if not assigned(lResult) then
@@ -151,6 +158,7 @@ begin
 
   RangeHelper.Validate(new Range(aOffset, aCount), length(aValue));
   {$IF COOPER}
+  if isUTF8 and (aCount >= 3) then SkipBOM(aValue, var aOffset, var aCount);
   var Buffer := java.nio.charset.Charset(self).newDecoder.
     onMalformedInput(java.nio.charset.CodingErrorAction.REPLACE).
     onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPLACE).
@@ -313,7 +321,7 @@ end;
 method Encoding.GetIsUTF8: Boolean;
 begin
   {$IF COOPER}
-  //exit mapped.name;
+  result := mapped.name = "UTF-8";
   {$ELSEIF TOFFEE}
   result := AsNSStringEncoding = NSStringEncoding.UTF8StringEncoding;
   {$ELSEIF ECHOES}
