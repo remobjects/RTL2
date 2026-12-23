@@ -72,11 +72,13 @@ type
       result := JsonDocument.FromString(aString) as JsonArray;
     end;
 
+    [ResultOwnership(OwnershipKind.Retained)]
     class method TryFromString(aString: nullable String; aAllowPartialJson: Boolean := false): nullable JsonArray; reintroduce;
     begin
         result := JsonArray(JsonDocument.TryFromString(aString, aAllowPartialJson));
     end;
 
+    [ResultOwnership(OwnershipKind.Retained)]
     class method TryFromString(aString: nullable String; out aException: Exception): nullable JsonArray; reintroduce;
     begin
       try
@@ -170,6 +172,7 @@ type
       result := ToStrings().ToList() as not nullable;
     end;
 
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method ToJsonString(aFormat: JsonFormat := JsonFormat.HumanReadable): not nullable String; override;
     begin
       var Serializer := new JsonSerializer(self, aFormat);

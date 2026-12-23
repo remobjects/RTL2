@@ -92,13 +92,13 @@ type
     method ToBoolean(aValue: not nullable String): Boolean;
 
     method ToUtf8Bytes(aValue: not nullable String): array of Byte; inline;
-    method Utf8BytesToString(aBytes: array of Byte; aLength: nullable Int32 := nil): String; inline;// aLength breaks when inlined (macOS).
+    method Utf8BytesToString([Ownership(OwnershipKind.Shared)] aBytes: array of Byte; aLength: nullable Int32 := nil): String; inline;// aLength breaks when inlined (macOS).
 
     //method ToHexString(aValue: Int32; aWidth: Integer := 0): not nullable String;
     method ToHexString(aValue: UInt64; aWidth: Integer := 0): not nullable String;
-    method ToHexString(aData: array of Byte; aOffset: Integer; aCount: Integer; aSpacer: String := nil; aBytesPerLine: Integer := -1): not nullable String;
-    method ToHexString(aData: array of Byte; aCount: Integer; aSpacer: String := nil; aBytesPerLine: Integer := -1): not nullable String;
-    method ToHexString(aData: array of Byte; aSpacer: String := nil; aBytesPerLine: Integer := -1): not nullable String;
+    method ToHexString([Ownership(OwnershipKind.Shared)] aData: array of Byte; aOffset: Integer; aCount: Integer; aSpacer: String := nil; aBytesPerLine: Integer := -1): not nullable String;
+    method ToHexString([Ownership(OwnershipKind.Shared)] aData: array of Byte; aCount: Integer; aSpacer: String := nil; aBytesPerLine: Integer := -1): not nullable String;
+    method ToHexString([Ownership(OwnershipKind.Shared)] aData: array of Byte; aSpacer: String := nil; aBytesPerLine: Integer := -1): not nullable String;
     method ToHexString(aData: ImmutableBinary; aSpacer: String := nil; aBytesPerLine: Integer := -1): not nullable String;
 
     method ToAsciiString(aData: array of Byte; aOffset: Integer; aCount: Integer): not nullable String;
@@ -114,8 +114,8 @@ type
     method HexStringToByteArray(aData: not nullable String): array of Byte;
     method TryBinaryStringToUInt64(aValue: nullable String): nullable UInt64;
 
-    method ToBase64String(S: array of Byte): not nullable String; inline;
-    method ToBase64String(S: array of Byte; aStartIndex: Int32; aLength: Int32): not nullable String;
+    method ToBase64String([Ownership(OwnershipKind.Shared)] S: array of Byte): not nullable String; inline;
+    method ToBase64String([Ownership(OwnershipKind.Shared)] S: array of Byte; aStartIndex: Int32; aLength: Int32): not nullable String;
     method Base64StringToByteArray(S: String): array of Byte;
 
     method ToBase32String(S: array of Byte): not nullable String;

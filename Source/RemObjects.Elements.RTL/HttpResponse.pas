@@ -184,7 +184,7 @@ type
     end;
 
     {$IF WEBASSEMBLY}[Warning("Synchronous requests are not supported on WebAssembly")]{$ENDIF}
-    method GetContentAsStringSynchronous(aEncoding: Encoding := nil): not nullable String;
+    method GetContentAsStringSynchronous([Ownership(OwnershipKind.Shared)] aEncoding: Encoding := nil): not nullable String;
     begin
       var lEncoding := ResponseTextEncoding(aEncoding);
       var lContent := GetContentAsBinarySynchronous();

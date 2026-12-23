@@ -147,6 +147,7 @@ type
       end;
     end;
 
+    [ResultOwnership(OwnershipKind.Retained)]
     class method TryFromString(aString: nullable String; aAllowPartialJson: Boolean := false): nullable JsonDocument;
     begin
       if length(aString) > 0 then begin
@@ -157,6 +158,7 @@ type
       end;
     end;
 
+    [ResultOwnership(OwnershipKind.Retained)]
     class method TryFromString(aString: nullable String; out aException: Exception): nullable JsonDocument;
     begin
       try

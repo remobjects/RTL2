@@ -33,6 +33,7 @@ type
     constructor(Items: sequence of T);
     constructor(params anArray: array of T);
 
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method Contains(aItem: T): Boolean; inline;
     method Exists([Ownership(OwnershipKind.Borrowed)] Match: Predicate<T>): Boolean;
     method FindIndex([Ownership(OwnershipKind.Borrowed)] Match: Predicate<T>): Integer;
@@ -170,7 +171,8 @@ type
     method &Add(params Items: nullable array of T);
     method &Add(Items: nullable sequence of T); inline;
 
-    method &Remove(aItem: T): Boolean; inline;
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
+    method &Remove([Ownership(OwnershipKind.Shared)] aItem: T): Boolean; inline;
     method &Remove(aItems: ImmutableList<T>); inline;
     method &Remove(aItems: sequence of T); inline;
     method &Remove([Ownership(OwnershipKind.Borrowed)] aMatch: Predicate<T>); inline;

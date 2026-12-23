@@ -44,7 +44,8 @@ type
     //method ExecuteRequest(aUrl: not nullable Url; ResponseCallback: not nullable HttpResponseBlock);
     method ExecuteRequest(aRequest: not nullable HttpRequest; aResponseCallback: not nullable HttpResponseBlock);
     method ExecuteRequestSynchronous(aRequest: not nullable HttpRequest): not nullable HttpResponse;
-    method TryExecuteRequestSynchronous(aRequest: not nullable HttpRequest): not nullable HttpResponse;
+    // The Cocoa response keeps the request even after the synchronous call returns.
+    method TryExecuteRequestSynchronous([Ownership(OwnershipKind.Retained)] aRequest: not nullable HttpRequest): not nullable HttpResponse;
 
     method ExecuteRequestAsString(aEncoding: Encoding := nil; aRequest: not nullable HttpRequest; contentCallback: not nullable HttpContentResponseBlock<String>);
     method ExecuteRequestAsBinary(aRequest: not nullable HttpRequest; contentCallback: not nullable HttpContentResponseBlock<ImmutableBinary>);

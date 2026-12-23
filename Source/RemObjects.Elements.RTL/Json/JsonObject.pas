@@ -40,6 +40,7 @@ type
       result := JsonDocument.FromString(aString) as JsonObject;
     end;
 
+    [ResultOwnership(OwnershipKind.Retained)]
     class method TryFromString(aString: nullable String; aAllowPartialJson: Boolean := false): nullable JsonObject; reintroduce;
     begin
       aString := aString:Trim;
@@ -47,6 +48,7 @@ type
         result := JsonObject(JsonDocument.TryFromString(aString, aAllowPartialJson));
     end;
 
+    [ResultOwnership(OwnershipKind.Retained)]
     class method TryFromString(aString: nullable String; out aException: Exception): nullable JsonObject; reintroduce;
     begin
       try
@@ -95,6 +97,7 @@ type
 
     //
 
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method ToJsonString(aFormat: JsonFormat := JsonFormat.HumanReadable): not nullable String; override;
     begin
       var Serializer := new JsonSerializer(self, aFormat);
