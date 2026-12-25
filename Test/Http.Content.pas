@@ -55,6 +55,33 @@ type
 
   public
 
+    {$IF DARWIN}
+    // Synchronous execution already waited for completion. A missing body must never wait again.
+    method FailedSynchronousResponseCanBeReadRepeatedly;
+    begin
+      var lRequest := new HttpRequest('rtl2-http-content-test://unsupported/');
+      lRequest.Timeout := 2 Seconds;
+      var lResponse := Http.TryExecuteRequestSynchronous(lRequest);
+      Check.IsNotNil(lResponse.Exception);
+      var lFinished := new &Event;
+      var lMissing := false;
+      var lFailed := false;
+      async begin
+        lMissing := not assigned(lResponse.TryGetContentAsBinarySynchronous);
+        try
+          lResponse.GetContentAsStringSynchronous;
+        except
+          on HttpException do
+            lFailed := true;
+        end;
+        lFinished.Set;
+      end;
+      Check.IsTrue(lFinished.WaitFor(5 Seconds), 'Body readers blocked after transport failure.');
+      Check.IsTrue(lMissing);
+      Check.IsTrue(lFailed);
+    end;
+    {$ENDIF}
+
     // A failed request has no binary data; preserve its exception instead of constructing a binary from nil.
     method BinaryFailureReportsOriginalException;
     begin

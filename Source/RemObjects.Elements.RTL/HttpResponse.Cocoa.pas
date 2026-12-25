@@ -47,7 +47,8 @@ type
 
     var fIncomingDataCallback: block(aData: not nullable ImmutableBinary): HttpStreamCallbackResult;
     var fIncomingDataCompleteCallback: block(aException: nullable Exception);
-    var fIncomingDataComplete := new &Event;
+    // Completion is permanent. Synchronous execution and later body readers share this signal.
+    var fIncomingDataComplete := new &Event withState(false) Mode(EventMode.Manual);
 
     method notifyResponseAvailable;
     begin

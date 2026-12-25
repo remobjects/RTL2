@@ -665,6 +665,10 @@ type
     begin
       Exception := aException;
       Headers := new Dictionary<String,String>();
+      {$IF DARWIN}
+      // Synthetic failures have no session delegate to signal completion.
+      fIncomingDataComplete.Set;
+      {$ENDIF}
     end;
 
     {$IF COOPER}
