@@ -375,7 +375,9 @@ type
       result := lhs = rhs:Value;
     end;
 
+    [read: ResultOwnership(OwnershipKind.Retained)]
     class property &True: not nullable JsonBooleanValue := new JsonBooleanValue(true); lazy;
+    [read: ResultOwnership(OwnershipKind.Retained)]
     class property &False: not nullable JsonBooleanValue := new JsonBooleanValue(false); lazy;
 
   end;
@@ -399,6 +401,7 @@ type
       result := ToJsonString;
     end;
 
+    [read: ResultOwnership(OwnershipKind.Retained)]
     class property Null: not nullable JsonNullValue := new JsonNullValue; lazy;
 
   private
