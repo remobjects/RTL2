@@ -29,9 +29,9 @@ type
 
   public
     constructor; mapped to constructor();
-    constructor(Items: ImmutableList<T>);
+    constructor([Ownership(OwnershipKind.Borrowed), Mutates(MutationKind.Never)] Items: ImmutableList<T>);
     constructor(Items: sequence of T);
-    constructor(params anArray: array of T);
+    constructor([Ownership(OwnershipKind.Borrowed), Mutates(MutationKind.Never)] params anArray: array of T);
 
     [ReceiverEscape(ReceiverEscapeKind.Never)]
     method Contains(aItem: T): Boolean; inline;
@@ -156,9 +156,9 @@ type
   public
 
     constructor; mapped to constructor();
-    constructor(Items: ImmutableList<T>);
+    constructor([Ownership(OwnershipKind.Borrowed), Mutates(MutationKind.Never)] Items: ImmutableList<T>);
     constructor(Items: sequence of T);
-    constructor(params anArray: array of T);
+    constructor([Ownership(OwnershipKind.Borrowed), Mutates(MutationKind.Never)] params anArray: array of T);
     constructor withCapacity(aCapacity: Integer);
     constructor withRepeatedValue(aValue: T; aCount: Integer);
 
