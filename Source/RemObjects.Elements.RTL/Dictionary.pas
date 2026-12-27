@@ -22,7 +22,8 @@ type
   private
     method GetKeys: not nullable ImmutableList<T>;
     method GetValues: not nullable sequence of U;
-    method GetItem(aKey: nullable T): nullable U; inline;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
+    method GetItem([Ownership(OwnershipKind.Borrowed)] aKey: nullable T): nullable U; inline;
   protected
 
   public
@@ -39,6 +40,7 @@ type
     property Count: Integer read {$IF COOPER}mapped.size{$ELSE}mapped.Count{$ENDIF};
 
     method UniqueCopy: not nullable ImmutableDictionary<T,U>;
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method UniqueMutableCopy: not nullable Dictionary<T,U>;
     method MutableVersion: not nullable Dictionary<T,U>;
 
@@ -83,7 +85,8 @@ type
   {$ENDIF}
   private
     method SetItem(Key: not nullable T; Value: nullable U); inline;
-    method GetItem(aKey: nullable T): nullable U; inline; // duped for performance optimization/inlining
+    [Mutates(MutationKind.Never), ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
+    method GetItem([Ownership(OwnershipKind.Borrowed)] aKey: nullable T): nullable U; inline; // duped for performance optimization/inlining
 
   public
     constructor; mapped to constructor();
