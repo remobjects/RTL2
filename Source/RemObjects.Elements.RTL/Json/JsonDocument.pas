@@ -246,6 +246,7 @@ type
       result := ToJsonString(JsonFormat.HumanReadable);
     end;
 
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method ToJsonString(aFormat: JsonFormat := JsonFormat.HumanReadable): not nullable String; abstract;
 
     /// Serializes with per-object key ordering, without modifying the document.

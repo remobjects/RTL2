@@ -227,6 +227,7 @@ type
   protected
     fPlatformStream: PlatformStream;
   public
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method &Read(Buffer: array of Byte; Offset: Int32; Count: Int32): Int32; override;
     method &Write(Buffer: array of Byte; Offset: Int32; Count: Int32): Int32; override;
     method Seek(Offset: Int64; Origin: SeekOrigin): Int64; override;
@@ -283,6 +284,7 @@ type
     constructor(aValue: array of Byte; aCanWrite: Boolean);
     operator Implicit(aValue: ImmutableBinary): MemoryStream;
     {$IF COOPER OR TOFFEE}
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method &Read(Buffer: array of Byte; Offset: Int32; Count: Int32): Int32; override;
     method &Write(Buffer: array of Byte; Offset: Int32; Count: Int32): Int32; override;
     method Seek(Offset: Int64; Origin: SeekOrigin): Int64; override;
@@ -331,6 +333,7 @@ type
   public
     constructor(FileName: String; Mode: FileOpenMode);
     {$IF COOPER OR TOFFEE}
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method &Read(Buffer: array of Byte; Offset: Int32; Count: Int32): Int32; override;
     method &Write(Buffer: array of Byte; Offset: Int32; Count: Int32): Int32; override;
     method Seek(Offset: Int64; Origin: SeekOrigin): Int64; override;

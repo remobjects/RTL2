@@ -9,6 +9,7 @@ type
       Value := aValue;
     end;
 
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method ToJsonString(aFormat: JsonFormat := JsonFormat.HumanReadable): not nullable String; override;
     begin
       result := Value.ToString as not nullable;
@@ -91,6 +92,7 @@ type
       result := sb.ToString as not nullable;
     end;
 
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method ToJsonString(aFormat: JsonFormat := JsonFormat.HumanReadable): not nullable String; override;
     begin
       result := RenderString(Value);
@@ -164,6 +166,7 @@ type
 
     property NodeKind: JsonNodeKind read JsonNodeKind.Integer; override;
 
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method ToJsonString(aFormat: JsonFormat := JsonFormat.HumanReadable): not nullable String; override;
     begin
       result := Convert.ToString(Value);
@@ -262,6 +265,7 @@ type
 
     property NodeKind: JsonNodeKind read JsonNodeKind.Float; override;
 
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method ToJsonString(aFormat: JsonFormat := JsonFormat.HumanReadable): not nullable String; override;
     begin
       result := Convert.ToStringInvariant(Value).Replace(",","");
@@ -330,6 +334,7 @@ type
 
     property NodeKind: JsonNodeKind read JsonNodeKind.Boolean; override;
 
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method ToJsonString(aFormat: JsonFormat := JsonFormat.HumanReadable): not nullable String; override;
     begin
       result := if Value as Boolean then JsonConsts.TRUE_VALUE else JsonConsts.FALSE_VALUE;
@@ -391,6 +396,7 @@ type
 
     property NodeKind: JsonNodeKind read JsonNodeKind.Null; override;
 
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method ToJsonString(aFormat: JsonFormat := JsonFormat.HumanReadable): not nullable String; override;
     begin
       result := JsonConsts.NULL_VALUE;

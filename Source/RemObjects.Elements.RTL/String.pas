@@ -1282,16 +1282,19 @@ type
     // Conversions
     //
 
+    [ResultOwnership(OwnershipKind.Retained)]
     method ToByteArray: not nullable array of Byte;
     begin
       result := Encoding.UTF8.GetBytes(self) includeBOM(false);
     end;
 
+    [ResultOwnership(OwnershipKind.Retained)]
     method ToByteArray(aEncoding: not nullable Encoding): not nullable array of Byte;
     begin
       result := aEncoding.GetBytes(self);
     end;
 
+    [ResultOwnership(OwnershipKind.Retained)]
     method ToCharArray: not nullable array of Char;
     begin
       {$IF COOPER}

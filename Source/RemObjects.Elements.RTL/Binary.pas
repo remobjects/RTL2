@@ -30,8 +30,11 @@ type
     constructor([Ownership(OwnershipKind.Borrowed), Mutates(MutationKind.Never)] aArray: not nullable array of Byte);
     constructor(Bin: not nullable ImmutableBinary);
 
+    [ResultOwnership(OwnershipKind.Retained)]
     method &Read(Range: Range): array of Byte;
+    [ResultOwnership(OwnershipKind.Retained)]
     method &Read(aStartIndex: Integer; aCount: Integer): array of Byte;
+    [ResultOwnership(OwnershipKind.Retained)]
     method &Read(Count: Integer): array of Byte;
 
     method Subdata(Range: Range): Binary;
@@ -43,6 +46,7 @@ type
     method UniqueMutableCopy: not nullable Binary;
     method MutableVersion: not nullable Binary;
 
+    [ResultOwnership(OwnershipKind.Retained)]
     method ToArray: not nullable array of Byte;
     {$IF COOPER}
     method ToPlatformBinary: ImmutablePlatformBinary;

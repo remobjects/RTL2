@@ -43,8 +43,11 @@ type
 
     method Close;
     method Flush;
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method &Read(Buffer: array of Byte; Offset: Integer; Count: Integer): Integer;
+    [ReceiverEscape(ReceiverEscapeKind.Never)]
     method &Read(Buffer: array of Byte; Count: Integer): Integer;
+    [ReceiverEscape(ReceiverEscapeKind.Never), ResultOwnership(OwnershipKind.Retained)]
     method &Read(Count: Integer): ImmutableBinary;
     method &Write(Buffer: array of Byte; Offset: Integer; Count: Integer);
     method &Write(Buffer: array of Byte; Count: Integer);
@@ -53,6 +56,8 @@ type
     method Seek(Offset: Int64; Origin: SeekOrigin);
 
     property Length: Int64 read GetLength write SetLength;
+    [read: ReceiverEscape(ReceiverEscapeKind.Never)]
+    [write: ReceiverEscape(ReceiverEscapeKind.Never)]
     property Position: Int64 read GetPosition write SetPosition;
   end;
 
