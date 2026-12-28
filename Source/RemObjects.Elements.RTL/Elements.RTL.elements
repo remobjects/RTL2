@@ -221,6 +221,7 @@
     <UseLegacyToffeeMode>False</UseLegacyToffeeMode>
   </PropertyGroup>
   <ItemGroup Condition="'$(Target)' == 'Cooper'">
+    <Compile Include="Cooper\P256Key.myth" />
     <Compile Include="Cooper\EnumerationSequence.pas" />
     <Compile Include="Cooper\LocaleUtils.pas" />
     <Reference Include="rt" />

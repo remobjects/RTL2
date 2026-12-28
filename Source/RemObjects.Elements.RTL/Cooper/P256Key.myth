@@ -1,0 +1,77 @@
+version 1;
+namespace RemObjects.Elements.RTL;
+
+use java.security;
+use java.security.spec;
+use javax.crypto;
+
+// An opaque P-256 key pair. All private operations go through the provider.
+// Public points use SEC 1 uncompressed encoding and signatures use X9.62 DER.
+type P256Key: public class {
+  private readonly field _agreementProvider: String!;
+  private readonly field _private: PrivateKey!;
+  private readonly field _point: Byte![]!;
+  private static readonly field _prefix: Byte![]! = assert not null(global.RemObjects.Elements.RTL.Convert.Base64StringToByteArray("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgA="));
+
+  public constructor(borrowed _pair: KeyPair!, _agreementProvider: String!) throws Exception; {
+    self._agreementProvider = _agreementProvider;
+    readonly var _encoded = assert not null(_pair.getPublic()?.getEncoded());
+    readonly var _header = P256Key._prefix;
+    if ~length(_encoded) != ~length(_header) + 65 or not global.java.util.Arrays.equals(
+      borrowed _header, borrowed assert not null(global.java.util.Arrays.copyOf(borrowed _encoded, ~length(_header)))) or
+      (_encoded[~length(_header)] as Int32!) != 4 { throw new Exception("Expected a P-256 key pair."); }
+    self._point = new Byte![65];
+    global.java.lang.System.arraycopy(borrowed _encoded, ~length(_header), borrowed self._point, 0, 65);
+    self._private = assert not null(_pair.getPrivate());
+  }
+
+  public static method Generate(): retained P256Key! throws Exception; {
+    readonly var _generator = assert not null(KeyPairGenerator.getInstance("EC"));
+    _generator.initialize(retained new ECGenParameterSpec("secp256r1"));
+    return new P256Key(borrowed assert not null(_generator.generateKeyPair()), "");
+  }
+
+  public method PublicPoint(): retained Byte![]! mutates never; {
+    readonly var _result = new Byte![65];
+    global.java.lang.System.arraycopy(borrowed self._point, 0, borrowed _result, 0, 65);
+    return _result;
+  }
+
+  private static method Decode(borrowed _point: Byte![]!): retained PublicKey! throws Exception; {
+    if ~length(_point) != 65 or (_point[0] as Int32!) != 4 { throw new Exception("Invalid P-256 public point."); }
+    readonly var _header = P256Key._prefix;
+    readonly var _spki = new Byte![~length(_header) + 65];
+    global.java.lang.System.arraycopy(borrowed _header, 0, borrowed _spki, 0, ~length(_header));
+    global.java.lang.System.arraycopy(borrowed _point, 0, borrowed _spki, ~length(_header), 65);
+    return assert not null(KeyFactory.getInstance("EC")?.generatePublic(retained new X509EncodedKeySpec(borrowed _spki)));
+  }
+
+  public method Sign(borrowed _message: Byte![]!): retained Byte![]! mutates never; throws Exception; {
+    readonly var _signer = assert not null(Signature.getInstance("SHA256withECDSA"));
+    _signer.initSign(retained self._private);
+    _signer.update(borrowed _message);
+    return assert not null(_signer.sign());
+  }
+
+  public static method Verify(borrowed _peer: Byte![]!, borrowed _message: Byte![]!, borrowed _signature: Byte![]!): Boolean! {
+    try {
+      readonly var _verifier = assert not null(Signature.getInstance("SHA256withECDSA"));
+      _verifier.initVerify(retained P256Key.Decode(borrowed _peer));
+      _verifier.update(borrowed _message);
+      return _verifier.verify(borrowed _signature);
+    } catch _error: Exception! { return false; }
+  }
+
+  // Raw ECDH output must go through the calling protocol's KDF before use.
+  public method Agree(borrowed _peer: Byte![]!): retained Byte![]! mutates never; throws Exception; {
+    var _agreement: KeyAgreement!;
+    if self._agreementProvider != "" {
+      _agreement = assert not null(KeyAgreement.getInstance("ECDH", self._agreementProvider));
+    } else {
+      _agreement = assert not null(KeyAgreement.getInstance("ECDH"));
+    }
+    _agreement.init(retained self._private);
+    _agreement.doPhase(retained P256Key.Decode(borrowed _peer), true);
+    return assert not null(_agreement.generateSecret());
+  }
+}
