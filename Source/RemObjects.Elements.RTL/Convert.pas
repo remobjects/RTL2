@@ -91,6 +91,7 @@ type
     method ToBoolean(aValue: Byte): Boolean;
     method ToBoolean(aValue: not nullable String): Boolean;
 
+    [ResultOwnership(OwnershipKind.Retained)]
     method ToUtf8Bytes(aValue: not nullable String): array of Byte; inline;
     method Utf8BytesToString([Ownership(OwnershipKind.Shared)] aBytes: array of Byte; aLength: nullable Int32 := nil): String; inline;// aLength breaks when inlined (macOS).
 
@@ -116,10 +117,12 @@ type
 
     method ToBase64String([Ownership(OwnershipKind.Shared)] S: array of Byte): not nullable String; inline;
     method ToBase64String([Ownership(OwnershipKind.Shared)] S: array of Byte; aStartIndex: Int32; aLength: Int32): not nullable String;
+    [ResultOwnership(OwnershipKind.Released)]
     method Base64StringToByteArray(S: String): array of Byte;
 
     method ToBase32String(S: array of Byte): not nullable String;
     method ToBase32String(S: array of Byte; aStartIndex: Int32; aLength: Int32): not nullable String;
+    [ResultOwnership(OwnershipKind.Released)]
     method Base32StringToByteArray(S: String): array of Byte;
   end;
 

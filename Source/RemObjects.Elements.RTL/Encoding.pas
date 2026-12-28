@@ -24,7 +24,10 @@ type
     method SkipBOM(aValue: not nullable array of Byte; var aOffset: Integer; var aCount: Integer): Boolean;
 
   public
+    // Platform encoders can share buffers, including empty arrays. Callers may keep the result.
+    [ResultOwnership(OwnershipKind.Retained)]
     method GetBytes(aValue: String): not nullable array of Byte; inline;
+    [ResultOwnership(OwnershipKind.Retained)]
     method GetBytes(aValue: String) includeBOM(aIncludeBOM: Boolean): not nullable array of Byte;
 
     method GetString(aValue: nullable array of Byte): not nullable String;
@@ -41,6 +44,7 @@ type
     method TryGetString(aValue: not nullable Foundation.NSData): nullable String;
     {$ENDIF}
 
+    [ResultOwnership(OwnershipKind.Retained)]
     class method GetEncoding(aName: not nullable String): nullable Encoding;
     property Name: not nullable String read GetName;
     property isUTF8: Boolean read GetIsUTF8;
@@ -49,13 +53,20 @@ type
     property isUTF32BE: Boolean read GetIsUTF32BE;
     property isUTF32LE: Boolean read GetIsUTF32LE;
 
+    [read: ResultOwnership(OwnershipKind.Retained)]
     class property ASCII: not nullable Encoding read GetEncoding("US-ASCII") as not nullable;
+    [read: ResultOwnership(OwnershipKind.Retained)]
     class property UTF8: not nullable Encoding read GetEncoding("UTF-8") as not nullable;
+    [read: ResultOwnership(OwnershipKind.Retained)]
     class property UTF16LE: not nullable Encoding read GetEncoding("UTF-16LE") as not nullable;
+    [read: ResultOwnership(OwnershipKind.Retained)]
     class property UTF16BE: not nullable Encoding read GetEncoding("UTF-16BE") as not nullable;
+    [read: ResultOwnership(OwnershipKind.Retained)]
     class property UTF32LE: not nullable Encoding read GetEncoding("UTF-32LE") as not nullable;
+    [read: ResultOwnership(OwnershipKind.Retained)]
     class property UTF32BE: not nullable Encoding read GetEncoding("UTF-32BE") as not nullable;
 
+    [read: ResultOwnership(OwnershipKind.Retained)]
     class property &Default: not nullable Encoding read UTF8;
 
     class method DetectFromBytes(aBytes: array of Byte): nullable Encoding; inline;
