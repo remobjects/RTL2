@@ -224,6 +224,9 @@
     <Compile Include="Cooper\P256Key.myth" />
     <Compile Include="Cooper\EnumerationSequence.pas" />
     <Compile Include="Cooper\LocaleUtils.pas" />
+    <Reference Include="jce">
+      <Optional>True</Optional>
+    </Reference>
     <Reference Include="rt" />
     <Reference Include="cooper">
       <Private>True</Private>
