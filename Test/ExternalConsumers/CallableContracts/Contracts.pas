@@ -76,6 +76,16 @@ type
               Inspect(IHasEMData(lMethod):EMI);
             end;
           end;
+
+          // Lazy consumers can keep a child even when they only know its parent as JsonNode.
+          var lNode := lLoader.GetTypeInfo(true, 'RemObjects.Elements.RTL.JsonNode');
+          var lGetter := lNode.GetMembers.OfType<IMethodInfo>.Single(m ->
+            (m.Name = 'get_Item') and (m.ParameterCount = 1) and
+            (m.GetParameter(0).MemberType.FullName = '[Elements]RemObjects.Elements.RTL.String'));
+          var lContract := FxCallableContract.Decode(IHasEMData(lGetter):EMI:GetAttribute(FxSpecialAttributeID.CallableContract));
+          Check(assigned(lContract), 'Missing JsonNode.Item[String] getter contract');
+          Check(lContract.ResultOwnership = FxContractOwnership.Retained, 'JsonNode.Item[String] returns a retainable child');
+          Check(lContract.ResultVerification = FxContractVerification.Declared, 'JSON lookup ownership must remain declared');
         end
         else begin
           var lFile := new FxFile;

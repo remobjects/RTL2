@@ -15,6 +15,7 @@
     <Reference Include="RemObjects.Elements.Code"><HintPath>$(CompilerBin)/RemObjects.Elements.Code.dll</HintPath><Private>True</Private></Reference>
     <Reference Include="RemObjects.Elements.Cirrus"><HintPath>$(CompilerBin)/RemObjects.Elements.Cirrus.dll</HintPath><Private>True</Private></Reference>
     <Reference Include="RemObjects.Elements.Compiler"><HintPath>$(CompilerBin)/RemObjects.Elements.Compiler.dll</HintPath><Private>True</Private></Reference>
+    <Reference Include="RemObjects.Elements.Myth"><HintPath>$(CompilerBin)/RemObjects.Elements.Myth.dll</HintPath><Private>True</Private><Optional>True</Optional></Reference>
     <Reference Include="RemObjects.Elements.Oxygene"><HintPath>$(CompilerBin)/RemObjects.Elements.Oxygene.dll</HintPath><Private>True</Private></Reference>
     <Reference Include="RemObjects.Elements.Hydrogene"><HintPath>$(CompilerBin)/RemObjects.Elements.Hydrogene.dll</HintPath><Private>True</Private></Reference>
     <Reference Include="RemObjects.Elements.Silver"><HintPath>$(CompilerBin)/RemObjects.Elements.Silver.dll</HintPath><Private>True</Private></Reference>

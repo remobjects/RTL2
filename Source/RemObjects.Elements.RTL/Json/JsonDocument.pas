@@ -315,6 +315,7 @@ type
     //[Obsolete("Use Root: JsonNode, instead")] property Keys: not nullable sequence of String read GetRootObjectKeys; virtual;
 
     property Count: Integer read 1; virtual;
+    [read: ResultOwnership(OwnershipKind.Retained)]
     property Item[aKey: not nullable String]: nullable JsonNode read CantGetItem write CantSetItem; default; virtual;
     property Item[aKey: not nullable String]: nullable String write CantSetItem; default; virtual;
     property Item[aKey: not nullable String]: nullable array of String write CantSetItem; default; virtual;
