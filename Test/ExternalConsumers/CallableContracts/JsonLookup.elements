@@ -1,0 +1,39 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build">
+  <PropertyGroup>
+    <ProjectGuid>{B5EB8DD0-E395-480B-9442-7DB0647D9C35}</ProjectGuid>
+    <AssemblyName>JsonLookup</AssemblyName>
+    <OutputPath>bin/JsonLookup/$(Target)</OutputPath>
+    <ConditionalDefines>MYTH_STRICT_INTEROP</ConditionalDefines>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Target)' == 'Echoes'">
+    <Mode>Echoes</Mode>
+    <OutputType>Library</OutputType>
+    <TargetFramework>.NETStandard2.0</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Target)' == 'Toffee'">
+    <Mode>Toffee</Mode>
+    <OutputType>StaticLibrary</OutputType>
+    <SDK>macOS</SDK>
+    <MangleTypeNames>True</MangleTypeNames>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Target)' == 'Echoes'">
+    <NuGetReference Include="NETStandard.Library:2.0.0" />
+    <Reference Include="Echoes" />
+    <Reference Include="Elements">
+      <HintPath>../../../Bin/Echoes/NETStandard2.0/Elements.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(Target)' == 'Toffee'">
+    <Reference Include="Foundation" />
+    <Reference Include="rtl" />
+    <Reference Include="libToffee" />
+    <Reference Include="libElements">
+      <HintPath>../../../Bin/Toffee/macOS/libElements.fx</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="JsonLookup.myth" />
+    <Compile Include="JsonLookup.Errors.pas" />
+  </ItemGroup>
+  <Import Project="$(MSBuildExtensionsPath)\RemObjects Software\Elements\RemObjects.Elements.targets" />
+</Project>

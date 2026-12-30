@@ -1,0 +1,24 @@
+version 1;
+namespace RTLContractTests;
+
+use RemObjects.Elements.RTL;
+
+// A retained result may outlive the lookup. Exercise each virtual slot and
+// its concrete override independently so one cannot mask the other's loss.
+type JsonLookup: class {
+  static method ByKey(borrowed _node: JsonNode!): retained JsonNode? {
+    return _node["models"];
+  }
+
+  static method ByIndex(borrowed _node: JsonNode!): retained JsonNode! {
+    return _node[0];
+  }
+
+  static method FromObject(borrowed _object: JsonObject!): retained JsonNode? {
+    return _object["models"];
+  }
+
+  static method FromArray(borrowed _array: JsonArray!): retained JsonNode! {
+    return _array[0];
+  }
+}

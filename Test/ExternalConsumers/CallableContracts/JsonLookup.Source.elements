@@ -1,0 +1,21 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build">
+  <PropertyGroup>
+    <ProjectGuid>{917E865E-06BC-4E14-8758-B545889401CA}</ProjectGuid>
+    <AssemblyName>JsonLookup.Source</AssemblyName>
+    <OutputType>Library</OutputType>
+    <OutputPath>bin/JsonLookup/Source</OutputPath>
+    <TargetFramework>.NETStandard2.0</TargetFramework>
+    <DefaultUses>System.Linq;System.Net;System.Xml.Linq</DefaultUses>
+    <AllowUnsafeCode>True</AllowUnsafeCode>
+    <ConditionalDefines>MYTH_STRICT_INTEROP;NETSTANDARD;HTTPCLIENT;SERIALIZATION</ConditionalDefines>
+  </PropertyGroup>
+  <ItemGroup>
+    <NuGetReference Include="NETStandard.Library:2.0.0" />
+    <NuGetReference Include="Microsoft.Win32.Registry:*" />
+    <Reference Include="Echoes" />
+    <Compile Include="JsonLookup.myth" />
+    <Compile Include="JsonLookup.Errors.pas" />
+  </ItemGroup>
+  <Import Project="$(MSBuildExtensionsPath)\RemObjects Software\Elements\RemObjects.Elements.Echoes.targets" />
+  <Import Project="../../../Source/RemObjects.Elements.RTL/Elements.RTL.Shared.projitems" Label="Shared" />
+</Project>

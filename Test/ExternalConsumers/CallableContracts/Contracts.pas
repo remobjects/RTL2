@@ -17,6 +17,64 @@ type
       inc(fChecks);
     end;
 
+    // FX wraps the string key in nullability and mapping metadata. Identify
+    // overloads by the actual key type, independent of their parameter names.
+    class method KeyTypeName(aTarget: not nullable FxTarget; aIndex: Integer): String;
+    begin
+      var lType := aTarget.Types[aIndex];
+      if lType is FxNotNullableType then
+        lType := aTarget.Types[FxNotNullableType(lType).SubType];
+      if lType is FxRemappedType then
+        lType := aTarget.Types[FxRemappedType(lType).MappedType];
+      if lType is FxDefinitionType then
+        exit aTarget.NamedTypes[Integer(FxDefinitionType(lType).Name)].Name;
+      if lType is FxForeignType then begin
+        var lName := FxForeignType(lType).ForeignName;
+        if lName = 'RemObjects.Oxygene.System.Integer' then exit 'System.Int32'; // Cooper
+        exit lName;
+      end;
+      exit '';
+    end;
+
+    // Check public accessors. An attribute on a private GetItem helper alone
+    // would not let a caller keep a child through a JsonNode reference.
+    class method CheckJsonGetter(aLoader: ExternalTypeLoader; aTarget: FxTarget; aOwner, aKey: String);
+    begin
+      var lTypeName := 'RemObjects.Elements.RTL.'+aOwner;
+      var lName := aOwner+'.Item['+aKey+']';
+      var lGetter: FxMember;
+      if assigned(aLoader) then begin
+        var lType := aLoader.GetTypeInfo(true, lTypeName);
+        var lMethod := lType.GetMembers.OfType<IMethodInfo>.SingleOrDefault(m ->
+          (m.Name = 'get_Item') and (m.ParameterCount = 1) and
+          m.GetParameter(0).MemberType.FullName.EndsWith('.'+aKey));
+        Check(assigned(lMethod), 'Missing getter for '+lName);
+        lGetter := IHasEMData(lMethod):EMI;
+      end
+      else begin
+        // Cooper lowercases namespaces. Getter names differ on each FX backend.
+        var lType := aTarget.Types.OfType<FxDefinitionType>.SingleOrDefault(t ->
+          (t.Name <> nil) and String.Equals(aTarget.NamedTypes[Integer(t.Name)].Name, lTypeName, StringComparison.OrdinalIgnoreCase));
+        Check(assigned(lType), 'Missing type '+lTypeName);
+        lGetter := lType.Members.SingleOrDefault(m ->
+          (m.MemberType = FxMemberType.Method) and (m.Name in ['Item', 'get_Item', 'getItem']) and
+          (m.Parameters.Count = 1) and KeyTypeName(aTarget, m.Parameters[0].&Type).EndsWith('.'+aKey));
+      end;
+
+      var lContract := FxCallableContract.Decode(lGetter:GetAttribute(FxSpecialAttributeID.CallableContract));
+      Check(assigned(lContract), 'Missing getter contract for '+lName);
+      Check(lContract.ResultOwnership = FxContractOwnership.Retained, lName+' must return a retainable child');
+      Check(lContract.ResultVerification = FxContractVerification.Declared, lName+' ownership must remain declared');
+    end;
+
+    class method CheckJsonGetters(aLoader: ExternalTypeLoader; aTarget: FxTarget);
+    begin
+      CheckJsonGetter(aLoader, aTarget, 'JsonNode', 'String');
+      CheckJsonGetter(aLoader, aTarget, 'JsonNode', 'Int32');
+      CheckJsonGetter(aLoader, aTarget, 'JsonObject', 'String');
+      CheckJsonGetter(aLoader, aTarget, 'JsonArray', 'Int32');
+    end;
+
     class method Inspect(aMember: FxMember);
     begin
       if not assigned(aMember) then exit;
@@ -52,7 +110,7 @@ type
     end;
 
   public
-    class method Main(aArgs: array of String);
+    class method Main(aArgs: not nullable array of String);
     begin
       Check(aArgs.Length > 0, 'Pass the built RTL2 DLL or FX paths');
       for each lPath in aArgs do begin
@@ -77,23 +135,19 @@ type
             end;
           end;
 
-          // Lazy consumers can keep a child even when they only know its parent as JsonNode.
-          var lNode := lLoader.GetTypeInfo(true, 'RemObjects.Elements.RTL.JsonNode');
-          var lGetter := lNode.GetMembers.OfType<IMethodInfo>.Single(m ->
-            (m.Name = 'get_Item') and (m.ParameterCount = 1) and
-            (m.GetParameter(0).MemberType.FullName = '[Elements]RemObjects.Elements.RTL.String'));
-          var lContract := FxCallableContract.Decode(IHasEMData(lGetter):EMI:GetAttribute(FxSpecialAttributeID.CallableContract));
-          Check(assigned(lContract), 'Missing JsonNode.Item[String] getter contract');
-          Check(lContract.ResultOwnership = FxContractOwnership.Retained, 'JsonNode.Item[String] returns a retainable child');
-          Check(lContract.ResultVerification = FxContractVerification.Declared, 'JSON lookup ownership must remain declared');
+          CheckJsonGetters(lLoader, nil);
         end
         else begin
           var lFile := new FxFile;
           using lStream := File.OpenRead(lPath) do
             lFile.Read(new RemObjects.ProtoBuffers.ProtoReader(lStream));
-          for each lTarget in lFile.Targets do
+          for each lTarget in lFile.Targets do begin
+            CheckJsonGetters(nil, lTarget);
             for each lType in lTarget.Types.OfType<FxDefinitionType> do
-              for each lMember in lType.Members do Inspect(lMember);
+              // Island also emits anonymous definitions with unrelated Push/Pop methods.
+              if lType.Name <> nil then
+                for each lMember in lType.Members do Inspect(lMember);
+          end;
         end;
         for each lName in ['RunFullScreen', 'ReadUInt32', 'WriteByteArray', 'Enqueue', 'Push', 'Dequeue', 'Pop'] do
           Check(fSeen.Contains(lName), 'Missing API: '+lName);

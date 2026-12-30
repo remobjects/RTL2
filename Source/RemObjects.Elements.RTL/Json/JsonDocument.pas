@@ -322,6 +322,7 @@ type
     property Item[aKey: not nullable String]: Boolean write CantSetItem; default; virtual;
     property Item[aKey: not nullable String]: Int32 write CantSetItem; default; virtual;
     property Item[aKey: not nullable String]: Double write CantSetItem; default; virtual;
+    [read: ResultOwnership(OwnershipKind.Retained)]
     property Item[&Index: Integer]: not nullable JsonNode read CantGetItem write CantSetItem; default; virtual;
     property Keys: not nullable sequence of String read CantGetKeys; virtual;
     property IntegerValue: Int64 read GetIntegerValue /*write SetIntegerValue*/; virtual;
