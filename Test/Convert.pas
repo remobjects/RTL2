@@ -58,6 +58,23 @@ type
       Check.IsNil(Convert.TryToUInt64("5x"));
     end;
 
+    {$IF NOT COOPER}
+    method TestUIntPtr;
+    begin
+      Check.AreEqual(UInt64(Convert.TryToUIntPtr("0")), UInt64(0));
+      Check.AreEqual(UInt64(Convert.TryToUIntPtr("123456789")), UInt64(123456789));
+      Check.AreEqual(UInt64(Convert.TryToUIntPtr("4294967295")), UInt64($FFFFFFFF));
+      if sizeOf(UIntPtr) = 8 then
+        Check.AreEqual(UInt64(Convert.TryToUIntPtr("18446744073709551615")), UInt64($FFFFFFFFFFFFFFFF))
+      else
+        Check.IsNil(Convert.TryToUIntPtr("4294967296"));
+      Check.IsNil(Convert.TryToUIntPtr("18446744073709551616"));
+      Check.IsNil(Convert.TryToUIntPtr("-1"));
+      Check.IsNil(Convert.TryToUIntPtr("+"));
+      Check.IsNil(Convert.TryToUIntPtr("5x"));
+    end;
+    {$ENDIF}
+
     method TestInt64;
     begin
       Check.AreEqual(Convert.TryToInt64("-5"), -5);

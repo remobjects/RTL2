@@ -18,6 +18,14 @@ uses
 
 const
   MaxInt = 2147483647; public;
+  // The enum values are also usable without their type name, as in Delphi.
+  rfReplaceAll: TReplaceFlag = TReplaceFlag.rfReplaceAll; public;
+  rfIgnoreCase: TReplaceFlag = TReplaceFlag.rfIgnoreCase; public;
+  ffGeneral: TFloatFormat = TFloatFormat.ffGeneral; public;
+  ffExponent: TFloatFormat = TFloatFormat.ffExponent; public;
+  ffFixed: TFloatFormat = TFloatFormat.ffFixed; public;
+  ffNumber: TFloatFormat = TFloatFormat.ffNumber; public;
+  ffCurrency: TFloatFormat = TFloatFormat.ffCurrency; public;
   // Typed on purpose: an untyped #10 crashes the compiler when another project uses it (Island Linux, 3169).
   sLineBreak: String = {$IF WINDOWS}#13#10{$ELSE}#10{$ENDIF}; public;
 

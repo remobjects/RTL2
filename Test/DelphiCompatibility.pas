@@ -92,6 +92,7 @@ type
       Check.AreEqual(Trim('  a b '#9), 'a b');
       Check.AreEqual(StringReplace('aXbx', 'x', '-', []), 'aXb-');
       Check.AreEqual(StringReplace('aXbx', 'x', '-', [TReplaceFlag.rfReplaceAll, TReplaceFlag.rfIgnoreCase]), 'a-b-');
+      Check.AreEqual(StringReplace('aXbx', 'x', '-', [rfReplaceAll]), 'aXb-');
       Check.AreEqual(IntToHex(255, 4), '00FF');
       Check.AreEqual(IntToHex(0, 1), '0');
       Check.AreEqual(IntToHex(-1, 8), 'FFFFFFFF');

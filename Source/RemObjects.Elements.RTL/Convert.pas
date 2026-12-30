@@ -838,18 +838,14 @@ end;
 
 method Convert.TryToUIntPtr(aValue: nullable String): nullable UIntPtr;
 begin
-  if not ParseDecimalStringToBytes(aValue, out var lSign, out var arr) then
+  var lValue := TryToUInt64(aValue);
+  if not assigned(lValue) then
     exit;
-  if lSign then
+  var lResult := UIntPtr(UInt64(lValue));
+  if UInt64(lResult) <> UInt64(lValue) then // does not fit a 32-bit pointer
     exit;
-  if length(arr) > 8 then
-    exit;
-  var lValue := UIntPtr(arr[0]);
 
-  for i := 1 to arr.Length-1 do
-    lValue := lValue*10+arr[i];
-
-  result := lValue;
+  result := lResult;
 end;
 {$ENDIF}
 
