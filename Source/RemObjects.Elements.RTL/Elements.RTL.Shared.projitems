@@ -259,6 +259,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)HttpStringRequestContent.pas">
       <VirtualFolder>Http</VirtualFolder>
     </Compile>
+    <Compile Include="$(MSBuildThisFileDirectory)DelphiCompatibility.pas" />
     <Compile Include="$(MSBuildThisFileDirectory)Units.pas" />
     <Compile Include="$(MSBuildThisFileDirectory)KeychainHelper.pas">
       <VirtualFolder>Dates &amp; Co</VirtualFolder>

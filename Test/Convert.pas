@@ -42,6 +42,22 @@ type
       Check.IsNil   (Convert.TryToInt32("-2147483649")); // out of bounds for Int32
     end;
 
+    method TestUInt64;
+    begin
+      Check.AreEqual(Convert.TryToUInt64("0"), UInt64(0));
+      Check.AreEqual(Convert.TryToUInt64("12345678"), UInt64(12345678));
+      Check.AreEqual(Convert.TryToUInt64("123456789"), UInt64(123456789));
+      Check.AreEqual(Convert.TryToUInt64("9223372036854775808"), UInt64($8000000000000000));
+      Check.AreEqual(Convert.TryToUInt64("18446744073709551615"), UInt64($FFFFFFFFFFFFFFFF));
+      Check.AreEqual(Convert.TryToUInt64("0000018446744073709551615"), UInt64($FFFFFFFFFFFFFFFF));
+      Check.IsNil(Convert.TryToUInt64("18446744073709551616"));
+      Check.IsNil(Convert.TryToUInt64("20000000000000000000"));
+      Check.IsNil(Convert.TryToUInt64("100000000000000000000"));
+      Check.IsNil(Convert.TryToUInt64("-1"));
+      Check.IsNil(Convert.TryToUInt64("+"));
+      Check.IsNil(Convert.TryToUInt64("5x"));
+    end;
+
     method TestInt64;
     begin
       Check.AreEqual(Convert.TryToInt64("-5"), -5);
