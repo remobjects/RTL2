@@ -20,6 +20,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Stopwatch.pas" />
     <Compile Include="$(MSBuildThisFileDirectory)Url.pas" />
     <Compile Include="$(MSBuildThisFileDirectory)Convert.pas" />
+    <Compile Include="$(MSBuildThisFileDirectory)DelphiCompatibility.pas" />
     <Compile Include="$(MSBuildThisFileDirectory)Encoding.pas" />
     <Compile Include="$(MSBuildThisFileDirectory)Event.pas" />
     <Compile Include="$(MSBuildThisFileDirectory)Process.pas" />

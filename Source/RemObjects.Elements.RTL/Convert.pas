@@ -786,11 +786,29 @@ begin
     exit;
   if lSign then
     exit;
-  if length(arr) > 8 then
+  if length(arr) = 0 then
     exit;
-  var lValue := UInt64(arr[0]);
 
-  for i := 1 to arr.Length-1 do
+  var lStart := 0;
+  while (lStart < length(arr)-1) and (arr[lStart] = 0) do
+    inc(lStart);
+  var lDigits := length(arr)-lStart;
+  if lDigits > 20 then
+    exit;
+  if lDigits = 20 then begin
+    // compare digit by digit with UInt64.MaxValue, as the value itself might not fit
+    var lMax := "18446744073709551615";
+    for i: Integer := 0 to 19 do begin
+      var lMaxDigit := ord(lMax[i])-ord('0');
+      if arr[lStart+i] > lMaxDigit then
+        exit;
+      if arr[lStart+i] < lMaxDigit then
+        break;
+    end;
+  end;
+
+  var lValue := UInt64(arr[lStart]);
+  for i: Integer := lStart+1 to length(arr)-1 do
     lValue := lValue*10+arr[i];
 
   result := lValue;
@@ -820,18 +838,14 @@ end;
 
 method Convert.TryToUIntPtr(aValue: nullable String): nullable UIntPtr;
 begin
-  if not ParseDecimalStringToBytes(aValue, out var lSign, out var arr) then
+  var lValue := TryToUInt64(aValue);
+  if not assigned(lValue) then
     exit;
-  if lSign then
+  var lResult := UIntPtr(UInt64(lValue));
+  if UInt64(lResult) <> UInt64(lValue) then // does not fit a 32-bit pointer
     exit;
-  if length(arr) > 8 then
-    exit;
-  var lValue := UIntPtr(arr[0]);
 
-  for i := 1 to arr.Length-1 do
-    lValue := lValue*10+arr[i];
-
-  result := lValue;
+  result := lResult;
 end;
 {$ENDIF}
 
